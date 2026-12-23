@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRMB - Comprehensive Retail Management for Businesses</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f6f8;color:#17202a}
+header{background:#0b6e4f;color:#fff;padding:16px}
+header h1{margin:0;font-size:26px}
+header p{margin:3px 0 0;font-size:12px;opacity:.9}
+main{max-width:760px;margin:auto;padding:14px 14px 90px}
+.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0001}
+input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #ccd3da;font-size:16px}
+button{background:#0b6e4f;color:#fff;border:0;font-weight:bold;cursor:pointer}
+button.alt{background:#e8eef2;color:#17202a}
+button.danger{background:#c0392b;width:auto;padding:8px 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 8px #0001}
+.stat b{font-size:20px;color:#0b6e4f}
+.item{border-bottom:1px solid #eee;padding:11px 0;display:flex;justify-content:space-between;gap:10px}
+.small{font-size:13px;color:#667}
+.warn{color:#c0392b;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd}
+nav button{background:none;color:#333;border-radius:0;font-size:12px;padding:12px 2px}
+nav button.active{color:#0b6e4f;border-top:3px solid #0b6e4f}
+.hidden{display:none}
+a{color:#0b6e4f;font-weight:bold}
+</style>
+</head>
+<body>
+<header><h1>CRMB</h1><p>Comprehensive Retail Management for Businesses</p><p><i>Control, Run &amp; Manage Business</i></p></header>
+<main>
+
+<section id="authPage">
+<div class="card" id="loginBox">
+<h2>Ingia / Login</h2>
+<input id="loginEmail" type="email" placeholder="Email">
+<input id="loginPass" type="password" placeholder="Password">
+<button onclick="login()">Ingia</button>
+<p>Huna akaunti? <a href="#" onclick="showSignup(event)">Jisajili hapa</a></p>
+<p><a href="#" onclick="resetPass(event)">Umesahau password?</a></p>
+</div>
+<div class="card hidden" id="signupBox">
+<h2>Jisajili / Sign Up</h2>
+<input id="bizName" placeholder="Jina la biashara, mfano TAQWA MOTORS">
+<input id="ownerName" placeholder="Jina lako">
+<input id="phone" placeholder="Namba ya simu">
+<input id="address" placeholder="Address ya biashara">
+<input id="signupEmail" type="email" placeholder="Email">
+<input id="signupPass" type="password" placeholder="Password: herufi 8+, A, a, namba na alama">
+<button onclick="signup()">Tengeneza akaunti</button>
+<p>Tayari una akaunti? <a href="#" onclick="showLogin(event)">Ingia hapa</a></p>
+</div>
+</section>
+
+<section id="appPage" class="hidden">
+<div class="card"><h2 id="welcome"></h2><p class="small" id="bizInfo"></p></div>
+
+<div id="tab-dashboard">
+<div class="grid">
+<div class="stat">Mauzo ya leo<br><b id="todaySales">TZS 0</b></div>
+<div class="stat">Matumizi ya leo<br><b id="todayExp">TZS 0</b></div>
+<div class="stat">Faida ya leo<br><b id="todayProfit">TZS 0</b></div>
+<div class="stat">Bidhaa zilizopo<br><b id="stockCount">0</b></div>
+</div>
+<div class="card"><h3>Stock inayokaribia kuisha</h3><div id="lowStock"></div></div>
+<div class="card"><h3>Mauzo ya karibuni</h3><div id="recentSales"></div></div>
+</div>
+
+<div id="tab-products" class="hidden">
+<div class="card"><h3>Ongeza bidhaa</h3>
+<input id="pName" placeholder="Jina la bidhaa">
+<input id="pBuy" type="number" placeholder="Bei ya kununua">
+<input id="pSell" type="number" placeholder="Bei ya kuuza">
+<input id="pQty" type="number" placeholder="Idadi iliyopo stock">
+<input id="pAlert" type="number" placeholder="Arifa stock ikifika, mfano 5">
+<button onclick="addProduct()">Hifadhi bidhaa</button></div>
+<div class="card"><h3>Bidhaa zangu</h3>
+<input id="searchP" placeholder="Tafuta bidhaa..." oninput="render()">
+<div id="productList"></div></div>
+</div>
+
+<div id="tab-sales" class="hidden">
+<div class="card"><h3>Rekodi mauzo</h3>
+<select id="saleProduct"></select>
+<input id="saleQty" type="number" value="1" placeholder="Idadi">
+<input id="saleCustomer" placeholder="Jina la mteja (si lazima)">
+<select id="saleMethod"><option>Cash</option><option>M-Pesa</option><option>Tigo Pesa</option><option>Airtel Money</option><option>Bank</option></select>
+<button onclick="addSale()">Hifadhi mauzo</button></div>
+<div class="card"><h3>Historia ya mauzo</h3><div id="salesList"></div></div>
+</div>
+
+<div id="tab-expenses" class="hidden">
+<div class="card"><h3>Ongeza matumizi</h3>
+<input id="eTitle" placeholder="Matumizi ya nini">
+<input id="eAmount" type="number" placeholder="Kiasi">
+<select id="eCat"><option>Kodi</option><option>Umeme</option><option>Usafiri</option><option>Mshahara</option><option>TRA / Kodi ya serikali</option><option>Mengine</option></select>
+<button onclick="addExpense()">Hifadhi matumizi</button></div>
+<div class="card"><h3>Historia ya matumizi</h3><div id="expenseList"></div></div>
+</div>
+
+<div id="tab-reports" class="hidden">
+<div class="card"><h3>Ripoti ya mwezi huu</h3>
+<p>Mauzo: <b id="mSales"></b></p>
+<p>Gharama ya bidhaa: <b id="mCost"></b></p>
+<p>Matumizi: <b id="mExp"></b></p>
+<p>Faida halisi: <b id="mProfit"></b></p></div>
+<div class="card"><h3>Bidhaa zinazouzwa zaidi</h3><div id="bestList"></div></div>
+<div class="card"><button class="alt" onclick="logout()">Toka / Logout</button></div>
+</div>
+</section>
+</main>
+
+<nav id="bottomNav" class="hidden">
+<button onclick="tab('dashboard',this)" class="active">Nyumbani</button>
+<button onclick="tab('products',this)">Stock</button>
+<button onclick="tab('sales',this)">Mauzo</button>
+<button onclick="tab('expenses',this)">Matumizi</button>
+<button onclick="tab('reports',this)">Ripoti</button>
+</nav>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyApMADgQM20LkLaGipHgIl1BYtTkXtGq6g",
+  authDomain: "crmb-1d987.firebaseapp.com",
+  projectId: "crmb-1d987",
+  storageBucket: "crmb-1d987.firebasestorage.app",
+  messagingSenderId: "814847863167",
+  appId: "1:814847863167:web:681e65032fc6599bb8124a"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+let uid=null, profile={}, products=[], sales=[], expenses=[];
+const $=id=>document.getElementById(id);
+const money=n=>"TZS "+Number(n||0).toLocaleString("en-US");
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function showSignup(e){e.preventDefault();$("loginBox").classList.add("hidden");$("signupBox").classList.remove("hidden")}
+function showLogin(e){e.preventDefault();$("signupBox").classList.add("hidden");$("loginBox").classList.remove("hidden")}
+function strong(p){return p.length>=8&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&/[0-9]/.test(p)&&/[^A-Za-z0-9]/.test(p)}
+
+async function signup(){
+  const pass=$("signupPass").value;
+  if(!strong(pass))return alert("Password lazima iwe herufi 8+, yenye A, a, namba na alama kama @ au #");
+  try{
+    const r=await auth.createUserWithEmailAndPassword($("signupEmail").value.trim(),pass);
+    await db.collection("users").doc(r.user.uid).set({
+      businessName:$("bizName").value.trim(),ownerName:$("ownerName").value.trim(),
+      phone:$("phone").value.trim(),address:$("address").value.trim(),
+      email:$("signupEmail").value.trim(),productCounter:0,createdAt:Date.now()
+    });
+    alert("Akaunti imetengenezwa. Karibu CRMB!");
+  }catch(e){alert(e.message)}
+}
+async function login(){
+  try{await auth.signInWithEmailAndPassword($("loginEmail").value.trim(),$("loginPass").value)}
+  catch(e){alert("Email au password si sahihi")}
+}
+async function resetPass(e){
+  e.preventDefault();
+  const email=prompt("Andika email yako");
+  if(email){await auth.sendPasswordResetEmail(email);alert("Tumekutumia link ya kubadili password kwenye email")}
+}
+function logout(){auth.signOut()}
+
+auth.onAuthStateChanged(async user=>{
+  if(!user){uid=null;$("authPage").classList.remove("hidden");$("appPage").classList.add("hidden");$("bottomNav").classList.add("hidden");return}
+  uid=user.uid;
+  $("authPage").classList.add("hidden");$("appPage").classList.remove("hidden");$("bottomNav").classList.remove("hidden");
+  const base=db.collection("users").doc(uid);
+  base.onSnapshot(d=>{profile=d.data()||{};render()});
+  base.collection("products").orderBy("createdAt","desc").onSnapshot(s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+  base.collection("sales").orderBy("createdAt","desc").onSnapshot(s=>{sales=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+  base.collection("expenses").orderBy("createdAt","desc").onSnapshot(s=>{expenses=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+});
+
+function initials(name){
+  return (name||"CRMB").trim().split(/\s+/).map(w=>w[0]).join("").toUpperCase().slice(0,4)||"CRMB";
+}
+async function addProduct(){
+  const name=$("pName").value.trim();
+  if(!name)return alert("Andika jina la bidhaa");
+  const userRef=db.collection("users").doc(uid);
+  const next=(profile.productCounter||0)+1;
+  const stockId=initials(profile.businessName)+String(next).padStart(3,"0");
+  await userRef.collection("products").add({
+    name,stockId,buyPrice:+$("pBuy").value||0,sellPrice:+$("pSell").value||0,
+    qty:+$("pQty").value||0,alertLevel:+$("pAlert").value||5,createdAt:Date.now()
+  });
+  await userRef.update({productCounter:next});
+  $("pName").value=$("pBuy").value=$("pSell").value=$("pQty").value=$("pAlert").value="";
+  alert("Bidhaa imehifadhiwa: "+stockId);
+}
+async function deleteProduct(id){
+  if(confirm("Una uhakika unataka kufuta bidhaa hii?"))
+    await db.collection("users").doc(uid).collection("products").doc(id).delete();
+}
+async function addSale(){
+  const p=products.find(x=>x.id===$("saleProduct").value);
+  const qty=+$("saleQty").value||0;
+  if(!p)return alert("Chagua bidhaa kwanza, ongeza stock kama huna");
+  if(qty<=0)return alert("Andika idadi sahihi");
+  if(qty>p.qty)return alert("Stock haitoshi. Imebaki "+p.qty+" tu");
+  const base=db.collection("users").doc(uid);
+  const batch=db.batch();
+  batch.set(base.collection("sales").doc(),{
+    productId:p.id,productName:p.name,stockId:p.stockId,qty,
+    sellPrice:p.sellPrice,buyPrice:p.buyPrice,total:p.sellPrice*qty,cost:p.buyPrice*qty,
+    customer:$("saleCustomer").value.trim(),method:$("saleMethod").value,createdAt:Date.now()
+  });
+  batch.update(base.collection("products").doc(p.id),{qty:p.qty-qty});
+  await batch.commit();
+  alert("Mauzo yamehifadhiwa: "+money(p.sellPrice*qty));
+}
+async function deleteSale(id){
+  const s=sales.find(x=>x.id===id);
+  if(!confirm("Futa mauzo haya na kurudisha stock?"))return;
+  const base=db.collection("users").doc(uid);
+  const p=products.find(x=>x.id===s.productId);
+  const batch=db.batch();
+  batch.delete(base.collection("sales").doc(id));
+  if(p)batch.update(base.collection("products").doc(p.id),{qty:p.qty+s.qty});
+  await batch.commit();
+}
+async function addExpense(){
+  if(!$("eTitle").value.trim()||!+$("eAmount").value)return alert("Jaza matumizi na kiasi");
+  await db.collection("users").doc(uid).collection("expenses").add({
+    title:$("eTitle").value.trim(),amount:+$("eAmount").value,
+    category:$("eCat").value,createdAt:Date.now()
+  });
+  $("eTitle").value=$("eAmount").value="";
+  alert("Matumizi yamehifadhiwa");
+}
+async function deleteExpense(id){
+  if(confirm("Futa matumizi haya?"))
+    await db.collection("users").doc(uid).collection("expenses").doc(id).delete();
+}
+function tab(name,btn){
+  ["dashboard","products","sales","expenses","reports"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==name));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+}
+function sameDay(t){const a=new Date(t),b=new Date();return a.toDateString()===b.toDateString()}
+function sameMonth(t){const a=new Date(t),b=new Date();return a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()}
+function sum(list,f){return list.reduce((a,x)=>a+f(x),0)}
+
+function render(){
+  if(!uid)return;
+  $("welcome").textContent=profile.businessName||"Biashara yangu";
+  $("bizInfo").textContent=[profile.ownerName,profile.phone,profile.address].filter(Boolean).join(" | ");
+  const tS=sales.filter(s=>sameDay(s.createdAt)),tE=expenses.filter(e=>sameDay(e.createdAt));
+  $("todaySales").textContent=money(sum(tS,s=>s.total));
+  $("todayExp").textContent=money(sum(tE,e=>e.amount));
+  $("todayProfit").textContent=money(sum(tS,s=>s.total)-sum(tS,s=>s.cost)-sum(tE,e=>e.amount));
+  $("stockCount").textContent=sum(products,p=>p.qty);
+
+  const low=products.filter(p=>p.qty<=p.alertLevel);
+  $("lowStock").innerHTML=low.length?low.map(p=>`<div class="item"><span>${esc(p.name)} <span class="small">${esc(p.stockId)}</span></span><span class="warn">Imebaki ${p.qty}</span></div>`).join(""):"<p class='small'>Hakuna bidhaa inayokaribia kuisha.</p>";
+
+  $("recentSales").innerHTML=sales.slice(0,5).map(s=>`<div class="item"><span>${esc(s.productName)} x${s.qty}<br><span class="small">${new Date(s.createdAt).toLocaleString()}</span></span><b>${money(s.total)}</b></div>`).join("")||"<p class='small'>Bado hakuna mauzo.</p>";
+
+  const q=($("searchP").value||"").toLowerCase();
+  $("productList").innerHTML=products.filter(p=>p.name.toLowerCase().includes(q)).map(p=>`
+    <div class="item"><span><b>${esc(p.name)}</b> <span class="small">${esc(p.stockId)}</span><br>
+    <span class="small">Nunua ${money(p.buyPrice)} | Uza ${money(p.sellPrice)}</span><br>
+    ${p.qty<=p.alertLevel?`<span class="warn">Stock: ${p.qty}</span>`:`Stock: ${p.qty}`}</span>
+    <button class="danger" onclick="deleteProduct('${p.id}')">Futa</button></div>`).join("")||"<p class='small'>Bado hakuna bidhaa.</p>";
+
+  $("saleProduct").innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)} - ${money(p.sellPrice)} (stock ${p.qty})</option>`).join("");
+  $("salesList").innerHTML=sales.map(s=>`<div class="item"><span><b>${esc(s.productName)}</b> x${s.qty}<br><span class="small">${esc(s.method)} ${esc(s.customer)} | ${new Date(s.createdAt).toLocaleString()}</span></span><span><b>${money(s.total)}</b><br><button class="danger" onclick="deleteSale('${s.id}')">Futa</button></span></div>`).join("")||"<p class='small'>Bado hakuna mauzo.</p>";
+
+  $("expenseList").innerHTML=expenses.map(e=>`<div class="item"><span><b>${esc(e.title)}</b><br><span class="small">${esc(e.category)} | ${new Date(e.createdAt).toLocaleString()}</span></span><span><b>${money(e.amount)}</b><br><button class="danger" onclick="deleteExpense('${e.id}')">Futa</button></span></div>`).join("")||"<p class='small'>Bado hakuna matumizi.</p>";
+
+  const mS=sales.filter(s=>sameMonth(s.createdAt)),mE=expenses.filter(e=>sameMonth(e.createdAt));
+  $("mSales").textContent=money(sum(mS,s=>s.total));
+  $("mCost").textContent=money(sum(mS,s=>s.cost));
+  $("mExp").textContent=money(sum(mE,e=>e.amount));
+  $("mProfit").textContent=money(sum(mS,s=>s.total)-sum(mS,s=>s.cost)-sum(mE,e=>e.amount));
+
+  const best={};
+  sales.forEach(s=>best[s.productName]=(best[s.productName]||0)+s.qty);
+  $("bestList").innerHTML=Object.entries(best).sort((a,b)=>b[1]-a[1]).slice(0,10)
+    .map(([n,q])=>`<div class="item"><span>${esc(n)}</span><b>${q} zimeuzwa</b></div>`).join("")||"<p class='small'>Bado hakuna mauzo.</p>";
+}
+</script>
+</body>
+</html>
