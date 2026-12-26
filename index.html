@@ -207,9 +207,9 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <div id="workerList"></div></div></div>
 
 <div id="tab-attendance" class="hidden"><div class="card"><h3>Mahudhurio</h3>
-<label>Tarehe</label><input id="attDate" type="date" onchange="render()"><p id="attSummary"></p>
-<div class="tabs" id="attTabs"></div><div id="attendanceList"></div></div>
-<div class="card"><h3>Kumbukumbu za siku zilizopita</h3><div id="attHistory"></div></div></div>
+<label>Chagua tarehe ya ripoti</label><input id="attDate" type="date" onchange="render()">
+<div class="grid" id="attStats"></div>
+<div class="tabs" id="attTabs"></div><div id="attendanceList"></div></div></div>
 
 <div id="tab-reports" class="hidden"><div class="card"><h3>Financial Report</h3>
 <label>Chagua mwezi wa ripoti</label><input id="reportMonth" type="month" onchange="render()">
@@ -257,7 +257,7 @@ $("adminTabs").innerHTML=ADMIN_TABS.map((t,i)=>`<button class="${i?'':'active'}"
 $("attTabs").innerHTML=[["all","Wote"],["present","Waliokuja"],["absent","Wasiokuja"],["leave","Wenye ruhusa"]].map((t,i)=>`<button class="${i?'':'active'}" onclick="attFilter='${t[0]}';render()">${t[1]}</button>`).join("");
 const pwBox=(a,b,c)=>[a,b,c].map((id,i)=>`<div class="pw"><input id="${id}" type="password" placeholder="${["Password ya sasa","Password mpya","Rudia password mpya"][i]}"><button onclick="togglePw('${id}',this)">👁</button></div>`).join("");
 $("custPw").innerHTML=pwBox("csOld","csNew","csNew2");$("adminPw").innerHTML=pwBox("aOld","aNew","aNew2");$("bizPw").innerHTML=pwBox("oldPass","newPass","newPass2");
-const feeForm=s=>`<select id="payMethod${s}"><option>Airtel Money</option><option>Mixx by Yas</option><option>M-Pesa</option><option>Halopesa</option></select><input id="payTxn${s}" placeholder="Transaction ID"><label>Kiasi cha ada</label><input id="payAmount${s}" type="number" readonly><input id="payPhone${s}" maxlength="10" oninput="onlyPhone(this)" placeholder="Namba uliyotumia kulipa"><button onclick="submitPayment('${s}')">Tuma uthibitisho</button>`;
+const feeForm=s=>`<label>Jina la aliyelipa, majina matatu</label><input id="payName${s}" class="cap" placeholder="MAJINA MATATU YA ALIYELIPA"><label>Njia ya malipo</label><select id="payMethod${s}"><option>Airtel Money</option><option>Mixx by Yas</option><option>M-Pesa</option><option>Halopesa</option></select><label>Transaction ID</label><input id="payTxn${s}" placeholder="Transaction ID"><label>Kiasi cha ada</label><input id="payAmount${s}" type="number" readonly><label>Simu ya aliyelipa</label><input id="payPhone${s}" maxlength="10" oninput="onlyPhone(this)" placeholder="Namba uliyotumia kulipa"><button onclick="submitPayment('${s}')">Tuma uthibitisho</button>`;
 $("lockPay").innerHTML=feeForm("");$("feePay").innerHTML=feeForm("2");
 $("wRole").innerHTML="Mkurugenzi,Meneja Mkuu,Meneja,Meneja wa Mauzo,Meneja wa Stock,Mhasibu,Cashier,Muuzaji,Mhudumu wa Wateja,Katibu,Dereva,Mlinzi,Mpishi,Mfanya Usafi,IT,Fundi,Fundi Magari,Fundi Pikipiki,Daktari,Muuguzi,Mfamasia,Mwalimu,Msimamizi wa Ghala,Msambazaji,Masoko,Mwingine".split(",").map(r=>`<option>${r}</option>`).join("");
 $("eCat").innerHTML="Mshahara,Posho,Umeme,Maji,Kodi ya Nyumba/Duka,TRA,Leseni,Carriage Inward,Carriage Outward,Usafiri,Mafuta,Matengenezo,Simu,Internet,Matangazo,Ulinzi,Usafi,Mifuko,Ghala,Ada ya Benki,Vibali,Sare,Chakula cha Wafanyakazi,Matibabu,Mafunzo,Deni Lililosamehewa,Mengine Halali".split(",").map(r=>`<option>${r}</option>`).join("");
@@ -492,11 +492,12 @@ timeIn:status==="present"?(old.timeIn||now):old.timeIn||"",timeOut:status==="out
 createdAt:old.createdAt||Date.now(),updatedAt:Date.now()},{merge:true});alert("Mahudhurio yamehifadhiwa")}
 const payHtml=()=>`<p>Ada <b>${money(settings.fee)}/mwezi</b><br>Mpokeaji <b>${esc(settings.name)}</b><br>Airtel ${esc(settings.airtel)} | Mixx ${esc(settings.mixx)}<br>M-Pesa ${esc(settings.mpesa)} | Halopesa ${esc(settings.halo)}</p>`;
 async function submitPayment(s){const txn=$("payTxn"+s).value.trim().toUpperCase();
-if(!txn||!vPhone($("payPhone"+s).value))return alert("Jaza Transaction ID na simu");
+if(!three($("payName"+s).value))return alert("Andika majina matatu ya aliyelipa");
+if(!txn||!vPhone($("payPhone"+s).value))return alert("Jaza Transaction ID na simu ya aliyelipa");
 if(!(await claimTxn(txn)))return alert("Transaction ID imeshatumika");
 await db.collection("systemPayments").add({uid,businessName:profile.businessName||"",ownerName:profile.ownerName||"",
-method:$("payMethod"+s).value,txnId:txn,amount:settings.fee,phone:$("payPhone"+s).value,status:"pending",createdAt:Date.now()});
-clear(["payTxn"+s,"payPhone"+s]);alert("Uthibitisho umetumwa")}
+payerName:CAP($("payName"+s).value),method:$("payMethod"+s).value,txnId:txn,amount:settings.fee,phone:$("payPhone"+s).value,status:"pending",createdAt:Date.now()});
+clear(["payName"+s,"payTxn"+s,"payPhone"+s]);alert("Uthibitisho umetumwa")}
 function payTypeChange(){const type=$("shopPayType").value,old=(profile.shopPay&&profile.shopPay.items)||[];
 $("paySlots").innerHTML=[0,1,2,3].map(i=>type==="lipa"
 ?`<label>${["Airtel Money","M-Pesa","Halopesa","Mixx by Yas"][i]}</label><input id="payVal${i}" value="${esc((old[i]||{}).value||"")}">`
@@ -701,8 +702,8 @@ const income=iDate?approved.filter(p=>dateStr(p.approvedAt||p.createdAt)===iDate
 $("incomeStats").innerHTML=[["Mapato ya tarehe uliyochagua",money(sum(income,p=>p.amount))],["Rekodi",income.length],
 ["Jumla ya mapato yote",money(totalIncome)],["Rekodi zote",approved.length]]
 .map(x=>`<div class="stat">${x[0]}<br><b>${x[1]}</b></div>`).join("");
-$("incomeList").innerHTML=income.map(p=>item(`<b>${esc(p.businessName)}</b><br><span class="small">${esc(p.ownerName||"")}<br>${esc(p.method)} | Transaction ID: ${esc(p.txnId)}<br>${esc(p.phone||"")}<br>${new Date(p.approvedAt||p.createdAt).toLocaleString()}</span>`,`<b>${money(p.amount)}</b>`)).join("")||"Hakuna mapato tarehe hii";
-$("adminPayments").innerHTML=PAY.map(p=>item(`<b>${esc(p.businessName)}</b><br><span class="small">${esc(p.ownerName)} | ${esc(p.method)}<br>Transaction ID: ${esc(p.txnId)} | ${p.status}<br>${new Date(p.createdAt).toLocaleString()}</span>`,
+$("incomeList").innerHTML=income.map(p=>item(`<b>${esc(p.businessName)}</b><br><span class="small">Aliyelipa: <b>${esc(p.payerName||p.ownerName||"-")}</b><br>${esc(p.method)} | Transaction ID: ${esc(p.txnId)}<br>${esc(p.phone||"")}<br>${new Date(p.approvedAt||p.createdAt).toLocaleString()}</span>`,`<b>${money(p.amount)}</b>`)).join("")||"Hakuna mapato tarehe hii";
+$("adminPayments").innerHTML=PAY.map(p=>item(`<b>${esc(p.businessName)}</b><br><span class="small">Aliyelipa: <b>${esc(p.payerName||p.ownerName||"-")}</b> | ${esc(p.method)}<br>Transaction ID: ${esc(p.txnId)} | ${p.status}<br>${esc(p.phone||"")}<br>${new Date(p.createdAt).toLocaleString()}</span>`,
 `<b>${money(p.amount)}</b><br>${p.status==="pending"?`<button class="smallbtn" onclick="approvePay('${p.id}')">Thibitisha</button><button class="danger" onclick="rejectPay('${p.id}')">Kataa</button>`:""}`)).join("")||"Hakuna";
 $("adminUsers").innerHTML=U.map(u=>item(`${u.ownerPhoto?`<img src="${u.ownerPhoto}" onclick="zoom(this.src)">`:""}
 <span onclick="viewMerchant('${u.id}')"><b>${esc(u.businessName)}</b><br><span class="small">${esc(u.ownerName)} | ${esc(u.phone)}</span></span>`,
@@ -775,7 +776,10 @@ $("workerList").innerHTML=W.map(w=>item(`${w.photo?`<img src="${w.photo}" onclic
 const date=$("attDate").value,att={};ATT.filter(a=>a.date===date).forEach(a=>att[a.workerId]=a);
 const present=W.filter(w=>att[w.id]&&["present","out"].includes(att[w.id].status));
 const leave=W.filter(w=>att[w.id]&&att[w.id].status==="leave"),absent=W.filter(w=>!present.includes(w)&&!leave.includes(w));
-$("attSummary").innerHTML=`Tarehe <b>${esc(date)}</b> | Wote <b>${W.length}</b> | Waliokuja <b>${present.length}</b> | Wasiokuja <b>${absent.length}</b> | Ruhusa <b>${leave.length}</b>`;
+$("attStats").innerHTML=[["📅 Tarehe",date],["👥 Wafanyakazi wote",W.length],
+["✅ Waliokuja",present.length],["❌ Wasiokuja",absent.length],
+["🟡 Wenye ruhusa",leave.length],["📊 Asilimia waliokuja",(W.length?Math.round(present.length/W.length*100):0)+"%"]]
+.map(x=>`<div class="stat">${x[0]}<br><b>${x[1]}</b></div>`).join("");
 [...$("attTabs").querySelectorAll("button")].forEach((b,i)=>b.classList.toggle("active",["all","present","absent","leave"][i]===attFilter));
 const show=attFilter==="present"?present:attFilter==="absent"?absent:attFilter==="leave"?leave:W;
 $("attendanceList").innerHTML=show.map(w=>{const a=att[w.id]||{};
@@ -784,10 +788,7 @@ return item(`${w.photo?`<img src="${w.photo}" onclick="zoom(this.src)">`:""}<spa
 `<button class="smallbtn" onclick="setAttendance('${w.id}','present')">Ameingia</button>
 <button class="smallbtn alt" onclick="setAttendance('${w.id}','out')">Ametoka</button>
 <button class="smallbtn alt" onclick="setAttendance('${w.id}','leave')">Ruhusa</button>
-<button class="danger" onclick="setAttendance('${w.id}','absent')">Hajaja</button>`)}).join("")||"Hakuna";
-$("attHistory").innerHTML=[...ATT].sort((a,b)=>(b.date||"").localeCompare(a.date||""))
-.map(a=>item(`<b>${esc(a.workerName||"")}</b><br><span class="small">${esc(a.date||"")}<br>
-${a.status==="leave"?"🟡 Ruhusa":a.status==="absent"?"❌ Hajaja":"✅ Ameingia "+esc(a.timeIn||"-")}${a.timeOut?"<br>Ametoka "+esc(a.timeOut):""}</span>`)).join("")||"Hakuna kumbukumbu bado";
+<button class="danger" onclick="setAttendance('${w.id}','absent')">Hajaja</button>`)}).join("")||"Hakuna wafanyakazi kwenye ripoti ya tarehe hii";
 const rm=$("reportMonth").value,inMonth=t=>!!t&&dateStr(t).slice(0,7)===rm;
 const pS=S.filter(s=>inMonth(s.createdAt)),pE=E.filter(e=>inMonth(e.createdAt));
 const pP=P.filter(p=>inMonth(p.createdAt)),pR=R.filter(r=>inMonth(r.createdAt));
