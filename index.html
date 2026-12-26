@@ -290,7 +290,7 @@ function toggleNotif(){$("notifPanel").classList.toggle("hidden");renderNotifs()
 async function enableNotif(){if(!("Notification" in window))return alert("Browser hii hairuhusu arifa");
 if(await Notification.requestPermission()!=="granted")return alert("Arifa hazikuruhusiwa");
 try{if("serviceWorker" in navigator)swReg=await navigator.serviceWorker.register("firebase-messaging-sw.js")}catch(e){}
-if(VAPID_KEY==="WEKA_VAPID_KEY_YAKO_HAPA")return alert("Arifa za app ikiwa wazi zimewashwa. Za app ikiwa imefungwa zinahitaji VAPID key na firebase-messaging-sw.js");
+if(VAPID_KEY==="WEKA_VAPID_KEY_YAKO_HAPA")return alert("Arifa zimewashwa. Za app ikiwa imefungwa zinahitaji VAPID key.");
 try{const token=await firebase.messaging().getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:swReg});
 const c=getCust(),who=uid||(c&&c.email)||"guest";
 await db.collection("notificationTokens").doc(who.replace(/[^a-zA-Z0-9]/g,"_")).set({who,token,shopId:shopId||"",updatedAt:Date.now()});
@@ -298,8 +298,8 @@ alert("Arifa za simu zimewashwa")}catch(e){alert("Imeshindikana: "+e.message)}}
 function setNotifs(list){notifs=list;$("notifCount").textContent=list.length;renderNotifs();
 const seen=JSON.parse(localStorage.crmbSeen||"[]");let fresh=false;
 list.forEach(n=>{if(!seen.includes(n.id)){seen.push(n.id);fresh=true;
-if("Notification" in window&&Notification.permission==="granted"){
-if(swReg&&swReg.showNotification)swReg.showNotification("CRMB",{body:n.text});else new Notification("CRMB",{body:n.text})}}});
+if("Notification" in window&&Notification.permission==="granted"&&swReg){
+try{swReg.showNotification("CRMB",{body:n.text})}catch(e){}}}});
 if(fresh){try{const a=new AudioContext(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.3)}catch(e){}
 $("bell").classList.remove("ring");void $("bell").offsetWidth;$("bell").classList.add("ring")}
 localStorage.crmbSeen=JSON.stringify(seen.slice(-300))}
