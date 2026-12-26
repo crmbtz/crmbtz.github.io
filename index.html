@@ -244,7 +244,7 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <button onclick="sendHelp('helpText','helpPhoto')">Tuma kwa admin</button></div></div>
 </section></main><div id="receiptBox"></div>
 <script>
-const $=id=>document.getElementById(id),VAPID_KEY="WEKA_VAPID_KEY_YAKO_HAPA";
+const $=id=>document.getElementById(id),VAPID_KEY="BM9W_xBFex1-lrBRH57R-OQv1SKZ2FzrQnWCqcLKmOaU0DApQYcyxFoD_IXbs-VKK8PBJLc30JmmkUXSpoaZezI";
 firebase.initializeApp({apiKey:"AIzaSyApMADgQM20LkLaGipHgIl1BYtTkXtGq6g",authDomain:"crmb-1d987.firebaseapp.com",projectId:"crmb-1d987",storageBucket:"crmb-1d987.firebasestorage.app",messagingSenderId:"814847863167",appId:"1:814847863167:web:681e65032fc6599bb8124a"});
 window.addEventListener('unhandledrejection',e=>alert('Hitilafu: '+(e.reason&&e.reason.message||e.reason)));
 const auth=firebase.auth(),db=firebase.firestore(),ADMIN="crmbadmin@gmail.com";
@@ -292,7 +292,6 @@ function toggleNotif(){$("notifPanel").classList.toggle("hidden");renderNotifs()
 async function enableNotif(){if(!("Notification" in window))return alert("Browser hii hairuhusu arifa");
 if(await Notification.requestPermission()!=="granted")return alert("Arifa hazikuruhusiwa");
 try{if("serviceWorker" in navigator)swReg=await navigator.serviceWorker.register("firebase-messaging-sw.js")}catch(e){}
-if(VAPID_KEY==="WEKA_VAPID_KEY_YAKO_HAPA")return alert("Arifa zimewashwa. Za app ikiwa imefungwa zinahitaji VAPID key.");
 try{const token=await firebase.messaging().getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:swReg});
 const c=getCust(),who=uid||(c&&c.email)||"guest";
 await db.collection("notificationTokens").doc(who.replace(/[^a-zA-Z0-9]/g,"_")).set({who,token,shopId:shopId||"",updatedAt:Date.now()});
