@@ -588,17 +588,24 @@ function shareShop(){open("https://wa.me/?text="+encodeURIComponent("Karibu "+pr
 const callBtns=p=>p?`<a href="tel:${esc(p)}"><button class="smallbtn alt">📞</button></a> <a href="https://wa.me/255${esc(p.replace(/^0/,""))}"><button class="smallbtn">WhatsApp</button></a>`:"";
 function custAuth(m){$("custLoginBox").classList.toggle("hidden",m!=="login");$("custBox").classList.toggle("hidden",m!=="register");
 $("custLoginTab").classList.toggle("active",m==="login");$("custRegTab").classList.toggle("active",m==="register")}
-function custForgot(e){e.preventDefault();const c=getCust();if(!c)return alert("Register kwanza");
-const em=prompt("Email yako"),ph=prompt("Simu yako");
-if(!em||em.trim().toLowerCase()!==c.email.toLowerCase()||ph!==c.phone)return alert("Email/simu si sahihi");
-const np=prompt("Password mpya");if(!np||!strong(np))return alert("Password dhaifu");
-c.pass=np;localStorage.crmbCustomer=JSON.stringify(c);alert("Password imebadilishwa")}
+async function custForgot(e){e.preventDefault();
+const em=prompt("Andika email uliyojisajilia CRMB");if(!em)return;
+if(!vEmail(em.trim()))return alert("Email si sahihi");
+try{await auth.sendPasswordResetEmail(em.trim().toLowerCase());
+alert("Kama email hii imesajiliwa CRMB, link ya kuweka password mpya imetumwa. Angalia Inbox, Spam na Promotions.")}
+catch(err){alert("Imeshindikana kutuma link. Jaribu tena.")}}
 async function saveCustomer(){const old=getCust(),c={name:CAP($("cName").value),phone:$("cPhone").value,
-address:$("cAddress").value.trim(),email:$("cEmail").value.trim(),pass:$("cPass").value||(old&&old.pass)||""};
+address:$("cAddress").value.trim(),email:$("cEmail").value.trim().toLowerCase(),pass:$("cPass").value||(old&&old.pass)||""};
 if(!three(c.name)||!vPhone(c.phone)||!vAddr(c.address)||!vEmail(c.email)||!strong(c.pass))return alert("Jaza taarifa sahihi");
 if(!$("agreeCust").checked&&!(old&&old.agreed))return alert("Soma Privacy Policy, weka tiki");
 c.photo=$("cPhoto").files[0]?await photoData($("cPhoto"),true):old&&old.photo;
 if(!c.photo)return alert("Piga picha ya passport");c.agreed=true;
+try{await auth.createUserWithEmailAndPassword(c.email,c.pass)}
+catch(err){if(err.code==="auth/email-already-in-use"){
+try{await auth.signInWithEmailAndPassword(c.email,c.pass)}
+catch(e2){return alert("Email hii tayari imesajiliwa. Ingia kwa password yako, au bonyeza Umesahau password.")}}
+else return alert("Usajili umeshindikana: "+err.message)}
+c.pass="";
 localStorage.crmbCustomer=JSON.stringify(c);localStorage.removeItem("crmbOut");
 await db.collection("users").doc(shopId).collection("customers").doc(c.phone).set(
 {name:c.name,phone:c.phone,email:c.email,address:c.address,photo:c.photo,shopName:shop.businessName||"",createdAt:Date.now()},{merge:true});
@@ -613,12 +620,26 @@ await db.collection("users").doc(shopId).collection("customers").doc(c.phone).se
 {name:c.name,phone:c.phone,email:c.email,address:c.address,photo:c.photo,shopName:shop.businessName||""},{merge:true});
 if(oldPhone!==c.phone)await db.collection("users").doc(shopId).collection("customers").doc(oldPhone).delete().catch(()=>{});
 fillCust();alert("Simu na address zimebadilishwa")}
-function changeCustPass(){const c=getCust();if($("csOld").value!==c.pass)return alert("Password ya sasa si sahihi");
-if(!strong($("csNew").value)||$("csNew").value!==$("csNew2").value)return alert("Password mpya si sahihi");
-c.pass=$("csNew").value;localStorage.crmbCustomer=JSON.stringify(c);clear(["csOld","csNew","csNew2"]);alert("Password imebadilishwa")}
-function custLogout(){localStorage.crmbOut="1";loadShop();custTab("home")}
-function custLogin(){const c=getCust();if(!c)return alert("Register kwanza");
-if($("clEmail").value.trim().toLowerCase()!==c.email.toLowerCase()||$("clPass").value!==c.pass)return alert("Email/password si sahihi");
+async function changeCustPass(){if(!strong($("csNew").value)||$("csNew").value!==$("csNew2").value)return alert("Password mpya si sahihi");
+try{const u=auth.currentUser;if(!u)return alert("Ingia kwanza");
+await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$("csOld").value));
+await u.updatePassword($("csNew").value);clear(["csOld","csNew","csNew2"]);alert("Password imebadilishwa")}
+catch(e){alert("Password ya sasa si sahihi")}}
+async function custLogout(){localStorage.crmbOut="1";try{await auth.signOut()}catch(e){}loadShop();custTab("home")}
+async function custLogin(){const em=$("clEmail").value.trim().toLowerCase(),pw=$("clPass").value;
+if(!vEmail(em)||!pw)return alert("Jaza email na password");
+let c=getCust();
+try{await auth.signInWithEmailAndPassword(em,pw)}
+catch(err){if(c&&c.email.toLowerCase()===em&&c.pass===pw){
+try{await auth.createUserWithEmailAndPassword(em,pw)}
+catch(e2){return alert("Imeshindikana kuhamisha akaunti yako. Jaribu Umesahau password.")}}
+else return alert("Email au password si sahihi. Kama umesahau, bonyeza Umesahau password.")}
+if(!c||c.email.toLowerCase()!==em){
+const q=await db.collection("users").doc(shopId).collection("customers").where("email","==",em).limit(1).get();
+if(q.empty)return alert("Akaunti ipo, lakini taarifa zako hazipo kwenye duka hili. Jisajili kwenye duka hili kwanza.");
+const d=q.docs[0].data();
+c={name:d.name,phone:d.phone,email:d.email,address:d.address,photo:d.photo,pass:"",agreed:true}}
+c.pass="";localStorage.crmbCustomer=JSON.stringify(c);
 clear(["clEmail","clPass"]);localStorage.removeItem("crmbOut");applyTheme();alert("Karibu "+c.name);loadShop()}
 async function custReturn(){const c=getCust();if(!c||localStorage.crmbOut==="1")return alert("Login kwanza Nyumbani");
 const o=JSON.parse(localStorage["crmbOrders_"+shopId]||"[]").find(x=>x.txnId===$("custRetProduct").value);
