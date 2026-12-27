@@ -86,9 +86,8 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <button class="alt" onclick="custLogout()">Logout</button></div>
 <div class="card" id="custSettingsLocked"><h3>Settings</h3><p>Ingia kwanza Nyumbani ili ubadilishe simu, address, password, background na theme.</p></div>
 </div></section>
-
 <section id="authPage">
-<div class="card" id="loginBox"><h2>Ingia / Login</h2><input id="loginEmail" type="email" placeholder="Email">
+<div class="card" id="loginBox"><h2>Ingia / Login</h2><p class="small">Ukurasa huu ni wa Admin na Mfanyabiashara tu. Mteja tumia link ya duka uliyopewa na mfanyabiashara.</p><input id="loginEmail" type="email" placeholder="Email">
 <div class="pw"><input id="loginPass" type="password" placeholder="Password"><button onclick="togglePw('loginPass',this)">👁</button></div>
 <button onclick="login()">Ingia</button>
 <p>Huna akaunti ya biashara? <a href="#" onclick="event.preventDefault();loginBox.classList.add('hidden');signupBox.classList.remove('hidden')">Jisajili kama mfanyabiashara</a></p>
@@ -106,14 +105,12 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <button class="alt" onclick="showPolicy('business','agreeBiz')">Soma Privacy Policy ya Mfanyabiashara</button>
 <button onclick="signup()">Tengeneza akaunti</button>
 <p><a href="#" onclick="event.preventDefault();signupBox.classList.add('hidden');loginBox.classList.remove('hidden')">Ingia</a></p></div></section>
-
 <section id="lockPage" class="hidden"><div class="card">
 <h2 class="warn">TAFADHALI LIPIA ADA YA MFUMO</h2><div id="payInfo"></div><div id="lockPay"></div>
 <button class="alt" onclick="logout()">Toka</button></div>
 <div class="card"><h3>Help Center</h3><div id="lockHelp"></div>
 <textarea id="lockHelpText" placeholder="Ujumbe kwa admin"></textarea>
 <button onclick="sendHelp('lockHelpText')">Tuma</button></div></section>
-
 <section id="adminPage" class="hidden"><div class="card"><h2>Admin Dashboard</h2>
 <p class="small">crmbadmin@gmail.com</p><div class="tabs" id="adminTabs"></div></div>
 <div id="admin-home"><div class="grid" id="adminStats"></div></div>
@@ -141,7 +138,6 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <div class="card"><h3>Theme na Background</h3><input type="color" value="#0b6e4f" onchange="setColor(this.value)">
 <input type="file" accept="image/*" onchange="setBg(this)"><button class="alt" onclick="removeBg()">Ondoa background</button></div>
 <div class="card"><button class="alt" onclick="logout()">Logout</button></div></div></section>
-
 <section id="appPage" class="hidden">
 <div class="card"><h2 id="welcome"></h2><p class="small" id="bizInfo"></p><p class="small" id="subInfo"></p></div>
 <nav id="bottomNav" class="hidden"></nav>
@@ -363,7 +359,7 @@ function listen(ref,fn){un.push(ref.onSnapshot(fn,e=>alert("Hitilafu ya data: "+
 auth.onAuthStateChanged(user=>{un.forEach(u=>u());un=[];
 ["authPage","appPage","adminPage","lockPage"].forEach(i=>$(i).classList.add("hidden"));$("bottomNav").classList.add("hidden");
 if(new URLSearchParams(location.search).get("shop"))return loadShop();
-if(!user){uid=null;profile={};applyTheme();$("authPage").classList.remove("hidden");setNotifs([]);return}
+if(!user){uid=null;applyTheme();$("authPage").classList.remove("hidden");setNotifs([]);return}
 uid=user.uid;applyTheme();
 listen(db.collection("settings").doc("system"),d=>{if(d.exists)settings={...settings,...d.data()};render()});
 if(user.email.toLowerCase()===ADMIN){$("adminPage").classList.remove("hidden");
@@ -372,12 +368,10 @@ listen(db.collection("systemPayments"),s=>{PAY=s.docs.map(d=>({id:d.id,...d.data
 listen(db.collection("helpMessages"),s=>{H=s.docs.map(d=>({id:d.id,...d.data()}));render()});return}
 listen(db.collection("helpMessages").where("uid","==",uid),s=>{H=s.docs.map(d=>({id:d.id,...d.data()}));render()});
 const base=db.collection("users").doc(uid);listen(base,d=>{profile=d.data()||{};
-if(!d.exists){$("appPage").classList.add("hidden");$("lockPage").classList.add("hidden");
-$("bottomNav").classList.add("hidden");$("authPage").classList.remove("hidden");
-setTimeout(async()=>{const again=await base.get();
+if(!d.exists){setTimeout(async()=>{const again=await base.get();
 if(!again.exists&&auth.currentUser&&auth.currentUser.uid===uid){
-alert("Samahani, wewe ni mteja. Huwezi kuingia kupitia ukurasa huu.\nTafadhali login kupitia link ya duka uliyopewa na mfanyabiashara.\nKama unataka kuwa mfanyabiashara, bonyeza Jisajili kama mfanyabiashara.");
-auth.signOut()}},3500);return}
+alert("Samahani, wewe ni mteja. Huwezi kuingia kupitia ukurasa wa mfanyabiashara/admin.\nTafadhali login kupitia link ya duka uliyopewa na mfanyabiashara.\nKama unataka kuwa mfanyabiashara, bonyeza Jisajili kama mfanyabiashara.");
+auth.signOut()}},4000);return}
 render()});
 const set={products:v=>P=v,sales:v=>S=v,expenses:v=>E=v,debts:v=>D=v,workers:v=>W=v,orders:v=>O=v,returns:v=>R=v,customerReturns:v=>CR=v,discountRequests:v=>DR=v,customers:v=>CUST=v,attendance:v=>ATT=v};
 Object.keys(set).forEach(c=>listen(base.collection(c),s=>{set[c](s.docs.map(d=>({id:d.id,...d.data()}))
@@ -614,7 +608,7 @@ NIDA ${esc(u.nida||"-")} TIN ${esc(u.tin||"-")}\nAda mpaka ${u.paidUntil?new Dat
 <button class="alt" onclick="receiptBox.innerHTML=''">Funga</button></div></div>`}
 function viewCustomer(i){const c=AC[i];
 $("receiptBox").innerHTML=`<div class="modal"><div class="receipt">${c.photo?`<img class="passport" src="${c.photo}" onclick="zoom(this.src)">`:""}
-<b>${esc(c.name)}</b>\nSimu: ${esc(c.phone||"-")}\nEmail: ${esc(c.email||"-")}\nAddress: ${esc(c.address||"-")}\nDuka alilojisajili: <b>${esc(c.shopName||"-")}</b>${c.createdAt?"\nAmejisajili: "+dt(c.createdAt):""}
+<b>${esc(c.name)}</b>\nSimu: ${esc(c.phone||"-")}\nEmail: ${esc(c.email||"-")}\nAddress: ${esc(c.address||"-")}\nDuka alilojisajili: <b>${esc(c.shopName||"-")}</b>${c.createdAt?"\nAmejisajili: "+new Date(c.createdAt).toLocaleString():""}
 <button class="alt" onclick="receiptBox.innerHTML=''">Funga</button></div></div>`}
 async function loadAdminCounts(){if(!U.length)return;let w=0;AC=[];AW=[];
 for(const u of U){try{(await db.collection("users").doc(u.id).collection("workers").get()).forEach(d=>{w++;AW.push(d.data())})}catch(e){}
@@ -706,18 +700,15 @@ c.pass="";localStorage.crmbCustomer=JSON.stringify(c);
 clear(["clEmail","clPass"]);localStorage.removeItem("crmbOut");applyTheme();alert("Karibu "+c.name);
 await loadShop();resumePending()}
 async function custReturn(){const c=getCust();if(!c||localStorage.crmbOut==="1")return alert("Login kwanza Nyumbani");
-const op=$("custRetProduct").selectedOptions[0];
 const o=JSON.parse(localStorage["crmbOrders_"+shopId]||"[]").find(x=>x.txnId===$("custRetProduct").value);
 if(!o)return alert("Kosa: Bidhaa haijachaguliwa.\nFormat sahihi: chagua bidhaa uliyonunua kwenye orodha");
-const qty=+$("custRetQty").value||0;
-if(qty<=0)return alert("Kosa: Idadi ya return si sahihi.\nFormat sahihi: andika namba zaidi ya sifuri, mfano 1");
-if(op&&op.dataset.remain!==undefined&&qty>+op.dataset.remain)
-return alert("Kosa: Idadi imezidi iliyobaki kurudishwa.\nFormat sahihi: rudisha idadi isiyozidi "+op.dataset.remain);
 if(!$("custRetReason").value.trim())return alert("Kosa: Sababu ya kurudisha haijaandikwa.\nFormat sahihi: andika sababu, mfano Bidhaa ina hitilafu");
 await db.collection("users").doc(shopId).collection("customerReturns").add({productId:o.productId,
-productName:o.productName,qty,customer:c.name,phone:c.phone,email:c.email,
+productName:o.productName,qty:+$("custRetQty").value||1,customer:c.name,phone:c.phone,email:c.email,
 reason:$("custRetReason").value.trim(),txnId:o.txnId,status:"pending",createdAt:Date.now()});
-clear(["custRetReason"]);$("custRetQty").value=1;alert("Ombi limetumwa");loadShop()}
+const mine=JSON.parse(localStorage["crmbReturns_"+shopId]||"[]");
+mine.push({productName:o.productName,qty:+$("custRetQty").value||1,status:"pending"});
+localStorage["crmbReturns_"+shopId]=JSON.stringify(mine);clear(["custRetReason"]);alert("Ombi limetumwa");loadShop()}
 async function requestDiscount(pid){const c=getCust();
 if(!c||localStorage.crmbOut==="1")return needLogin("discount",pid);
 const x=(await db.collection("users").doc(shopId).collection("products").doc(pid).get()).data();
@@ -838,9 +829,8 @@ localStorage["crmbOrders_"+shopId]=JSON.stringify(mine);
 const st=s=>({pending:"Inasubiri uthibitisho",verified:"Imethibitishwa",rejected:"Imekataliwa"}[s]||s);
 $("myOrders").innerHTML=mine.map(o=>`<div class="item"><span><b>${esc(o.productName)}</b><br>${money(o.price)} | ${st(o.status)}<br><span class="small">${dt(o.createdAt)}</span></span></div>`).join("")||"Hakuna historia";
 $("myPayments").innerHTML=mine.map((o,i)=>`<div class="item" id="msg-pay-${esc(o.txnId)}"><span><b>${esc(o.productName)}</b><br>${money(o.price)} | ${esc(o.method)} | ${esc(o.txnId)}<br>${st(o.status)}<br><span class="small">${dt(o.createdAt)}</span></span><button class="smallbtn" onclick="showCustReceipt(${i})">Risiti</button></div>`).join("")||"Hakuna malipo";
-const returned={};myRets.forEach(r=>{if(r.status==="approved"&&r.txnId)returned[r.txnId]=(returned[r.txnId]||0)+(r.qty||1)});
-const returnable=mine.filter(o=>o.status==="verified"&&1-(returned[o.txnId]||0)>0);
-$("custRetProduct").innerHTML=returnable.map(o=>`<option value="${esc(o.txnId)}" data-remain="${1-(returned[o.txnId]||0)}">${esc(o.productName)} - ${money(o.price)}</option>`).join("")||"<option value=''>Hakuna bidhaa ya kurudisha</option>";
+$("custRetProduct").innerHTML=mine.filter(o=>o.status==="verified")
+.map(o=>`<option value="${esc(o.txnId)}">${esc(o.productName)} - ${money(o.price)}</option>`).join("")||"<option value=''>Hakuna bidhaa ya kurudisha</option>";
 $("myReturns").innerHTML=myRets.map(r=>`<div class="item" id="msg-ret-${r.id}"><span><b>${esc(r.productName)}</b> x${r.qty}<br>${esc(r.reason||"")}<br>${r.status==="approved"?"Imekubaliwa":r.status==="rejected"?"Imekataliwa":"Inasubiri"}<br><span class="small">${dt(r.createdAt)}</span></span></div>`).join("");
 const verified=mine.filter(o=>o.status==="verified");
 $("custTotal").textContent=money(sum(verified,o=>o.price));
@@ -883,8 +873,7 @@ const n=[];
 PAY.filter(p=>p.status==="pending").forEach(p=>n.push({id:"pay"+p.id,go:"a:payments",t:"msg-pay-"+p.id,text:"Malipo mapya: "+p.businessName+" "+money(p.amount)}));
 H.forEach(h=>{if(!h.reply)n.push({id:"help"+h.id,go:"a:help",t:"msg-help-"+h.id,text:"Help Center: "+(h.businessName||h.email)})});
 setNotifs(n);return}
-if(!uid||!profile.businessName){$("appPage").classList.add("hidden");$("lockPage").classList.add("hidden");
-$("bottomNav").classList.add("hidden");if(uid)$("authPage").classList.remove("hidden");return}
+if(!uid||!profile.businessName)return;
 $("authPage").classList.add("hidden");
 const lock=expired();
 $("lockPage").classList.toggle("hidden",!lock);
