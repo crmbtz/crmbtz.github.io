@@ -356,7 +356,12 @@ listen(db.collection("users"),s=>{U=s.docs.map(d=>({id:d.id,...d.data()}));rende
 listen(db.collection("systemPayments"),s=>{PAY=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.approvedAt||b.createdAt)-(a.approvedAt||a.createdAt));render()});
 listen(db.collection("helpMessages"),s=>{H=s.docs.map(d=>({id:d.id,...d.data()}));render()});return}
 listen(db.collection("helpMessages").where("uid","==",uid),s=>{H=s.docs.map(d=>({id:d.id,...d.data()}));render()});
-const base=db.collection("users").doc(uid);listen(base,d=>{profile=d.data()||{};render()});
+const base=db.collection("users").doc(uid);listen(base,d=>{profile=d.data()||{};
+if(!d.exists){setTimeout(async()=>{const again=await base.get();
+if(!again.exists&&auth.currentUser&&auth.currentUser.uid===uid){
+alert("Akaunti hii ni ya mteja. Tumia link ya duka uliyopewa na mfanyabiashara kuingia.");
+auth.signOut()}},4000);return}
+render()});
 const set={products:v=>P=v,sales:v=>S=v,expenses:v=>E=v,debts:v=>D=v,workers:v=>W=v,orders:v=>O=v,returns:v=>R=v,customerReturns:v=>CR=v,discountRequests:v=>DR=v,customers:v=>CUST=v,attendance:v=>ATT=v};
 Object.keys(set).forEach(c=>listen(base.collection(c),s=>{set[c](s.docs.map(d=>({id:d.id,...d.data()}))
 .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)));render()}))});
