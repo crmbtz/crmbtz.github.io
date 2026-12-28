@@ -35,6 +35,7 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 .barRow{margin:10px 0}.barLabel{font-size:13px;font-weight:700;display:flex;justify-content:space-between}
 .barTrack{background:#e8eef2;border-radius:20px;height:22px;overflow:hidden}
 .barFill{background:linear-gradient(90deg,var(--c),#12a150);height:100%;border-radius:20px;min-width:2px}
+.highlight{outline:3px solid var(--c);background:#e6f4ee;border-radius:12px}
 </style></head><body>
 <header><h1>CRMB</h1><p>Comprehensive Retail Management for Businesses</p><p><i>Control, Run &amp; Manage Business</i></p></header>
 <button id="bell" onclick="toggleNotif()">🔔 <span id="notifCount">0</span></button>
@@ -309,7 +310,14 @@ if(!dismissed.includes(n.id))dismissed.push(n.id);
 localStorage.crmbDismissed=JSON.stringify(dismissed.slice(-500));
 notifs=notifs.filter(x=>x.id!==n.id);$("notifCount").textContent=notifs.length;renderNotifs();
 $("notifPanel").classList.add("hidden");if(!n.go)return;
-if(n.go[0]==="a")adminTab(n.go.slice(2));else if(n.go[0]==="c")custTab(n.go.slice(2));else tab(n.go)}
+if(n.go[0]==="a")adminTab(n.go.slice(2));else if(n.go[0]==="c")custTab(n.go.slice(2));else tab(n.go);
+setTimeout(()=>{const words=n.text.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3);
+let best=null,score=0;
+document.querySelectorAll(".item,.card").forEach(el=>{if(el.offsetParent===null)return;
+const t=el.textContent.toLowerCase();let s=0;words.forEach(w=>{if(t.includes(w))s++});
+if(s>score){score=s;best=el}});
+if(best&&score>1){best.scrollIntoView({behavior:"smooth",block:"center"});
+best.classList.add("highlight");setTimeout(()=>best.classList.remove("highlight"),4000)}},500)}
 const getCust=()=>{try{return JSON.parse(localStorage.crmbCustomer||"null")}catch(e){return null}};
 const themeKey=()=>"crmbTheme_"+(uid||(getCust()&&getCust().email)||"guest");
 function applyTheme(){const t=JSON.parse(localStorage[themeKey()]||"{}");
@@ -537,6 +545,8 @@ async function addWorker(){
 const er=eName($("wName").value,"Majina ya mfanyakazi")||eEmail($("wEmail").value)||ePhone($("wPhone").value)||eAddr($("wAddress").value);if(er)return alert(er);
 if(!$("wPhoto").files[0])return alert("Kosa: Picha ya passport ya mfanyakazi haijawekwa.\nFormat sahihi: bonyeza sehemu ya picha, piga au chagua picha yake");
 if(!+$("wSalary").value||+$("wSalary").value<=0)return alert("Kosa: Mshahara si sahihi.\nFormat sahihi: andika namba zaidi ya sifuri, mfano 300000");
+const dup=W.find(w=>CAP(w.name)===CAP($("wName").value)||w.phone===$("wPhone").value||(w.email||"").toLowerCase()===$("wEmail").value.trim().toLowerCase());
+if(dup)return alert("Mfanyakazi huyu tayari amesajiliwa: "+dup.name+"\nHuwezi kusajili mfanyakazi mwenye jina, simu au email inayofanana na aliyepo.");
 await db.collection("users").doc(uid).collection("workers").add({name:CAP($("wName").value),
 photo:await photoData($("wPhoto"),true),email:$("wEmail").value.trim().toLowerCase(),phone:$("wPhone").value,
 address:$("wAddress").value.trim(),role:$("wRole").value,salary:+$("wSalary").value,createdAt:Date.now()});
@@ -613,7 +623,7 @@ for(const u of U){try{(await db.collection("users").doc(u.id).collection("worker
 try{(await db.collection("users").doc(u.id).collection("customers").get()).forEach(d=>{const c=d.data();
 if(c.name&&c.phone&&c.email)AC.push({shopName:u.businessName,...c})})}catch(e){}}
 counts={w,c:AC.length};render()}
-function tab(n,b){TABS.forEach(t=>$("tab-"+t[0]).classList.toggle("hidden",t[0]!==n));
+function tab(n,b){if(n==="attendance")attFilter="all";TABS.forEach(t=>$("tab-"+t[0]).classList.toggle("hidden",t[0]!==n));if(n==="attendance")render();
 document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
 (b||[...document.querySelectorAll("nav button")][TABS.findIndex(t=>t[0]===n)]).classList.add("active")}
 function adminTab(n,b){ADMIN_TABS.forEach(t=>$("admin-"+t[0]).classList.toggle("hidden",t[0]!==n));
@@ -774,11 +784,12 @@ const doc=await db.collection("users").doc(shopId).get();
 if(!doc.exists){$("shopName").textContent="Duka halikupatikana";return}
 shop=doc.data();
 $("shopName").textContent=shop.businessName;$("shopInfo").textContent=(shop.address||"")+" | "+(shop.phone||"");
-if(shop.phone){$("chatShop").classList.remove("hidden");
-$("chatShop").onclick=()=>open("https://wa.me/255"+shop.phone.replace(/^0/,""))}
 const c=getCust(),logged=c&&localStorage.crmbOut!=="1";
-$("custTabs").innerHTML=["Nyumbani","Bidhaa","Historia","Malipo","Return","Settings"]
-.map((t,i)=>`<button class="${i?'':'active'}" onclick="custTab('${["home","products","history","payments","return","settings"][i]}',this)">${t}</button>`).join("");
+$("chatShop").classList.toggle("hidden",!logged||!shop.phone);
+if(shop.phone)$("chatShop").onclick=()=>open("https://wa.me/255"+shop.phone.replace(/^0/,""));
+const ct=logged?[["Nyumbani","home"],["Bidhaa","products"],["Historia","history"],["Malipo","payments"],["Return","return"],["Settings","settings"]]:[["Nyumbani","home"],["Bidhaa","products"]];
+$("custTabs").innerHTML=ct.map((t,i)=>`<button class="${i?'':'active'}" onclick="custTab('${t[1]}',this)">${t[0]}</button>`).join("");
+if(!logged)["history","payments","return","settings"].forEach(t=>$("cust-"+t).classList.add("hidden"));
 $("custAuthTabs").classList.toggle("hidden",!!logged);
 $("custLoginBox").classList.toggle("hidden",!!logged);
 $("custBox").classList.add("hidden");
@@ -912,7 +923,7 @@ $("discountList").innerHTML=DR.map(r=>`<div class="item"><span><b>${esc(r.produc
 $("expenseList").innerHTML=E.map(e=>`<div class="item"><span><b>${esc(e.title)}</b><br>${esc(e.payee||"")} | ${money(e.amount)}${e.note?" | "+esc(e.note):""}<br><span class="small">${dt(e.createdAt)}</span></span><button class="smallbtn danger" onclick="del('expenses','${e.id}')">Futa</button></div>`).join("")||"Hakuna matumizi";
 $("debtList").innerHTML=D.map(d=>`<div class="item"><span><b>${esc(d.name)}</b> (${d.type==="anadaiwa"?"Namdai":"Ananidai"})<br>${money(d.amount)} | ${esc(d.note||"")} | ${esc(d.phone||"")}<br><span class="small">${dt(d.createdAt)}</span></span><span>${callBtns(d.phone)} <button class="smallbtn" onclick="payDebt('${d.id}')">${d.type==="anadaiwa"?"Amelipa":"Nimelipa"}</button>${d.type==="anadaiwa"?` <button class="smallbtn alt" onclick="forgiveDebt('${d.id}')">Samehe</button>`:""} <button class="smallbtn danger" onclick="del('debts','${d.id}')">Futa</button></span></div>`).join("")||"Hakuna madeni";
 $("customerList").innerHTML=CUST.filter(c=>c.name).map(c=>`<div class="item"><span>${c.photo?`<img src="${c.photo}" onclick="zoom(this.src)">`:""} <b>${esc(c.name)}</b><br>${esc(c.phone)} | ${esc(c.email||"")}<br>${esc(c.address||"")}<br><span class="small">${dt(c.createdAt)}</span></span><span>${callBtns(c.phone)}</span></div>`).join("")||"Hakuna wateja";
-$("workerList").innerHTML=W.map(w=>`<div class="item"><span>${w.photo?`<img src="${w.photo}" onclick="zoom(this.src)">`:""} <b>${esc(w.name)}</b><br>${esc(w.role)} | ${money(w.salary)}<br>${esc(w.phone)} | ${esc(w.email||"")}<br><span class="small">${dt(w.createdAt)}</span></span><span>${callBtns(w.phone)} <button class="smallbtn danger" onclick="del('workers','${w.id}')">Futa</button></span></div>`).join("")||"Hakuna wafanyakazi";
+$("workerList").innerHTML=W.map(w=>`<div class="item"><span>${w.photo?`<img src="${w.photo}" onclick="zoom(this.src)">`:""} <b>${esc(w.name)}</b><br>${esc(w.role)} | ${money(w.salary)}<br>${esc(w.phone)} | ${esc(w.email||"")}<br>${esc(w.address||"Address haijawekwa")}<br><span class="small">${dt(w.createdAt)}</span></span><span>${callBtns(w.phone)} <button class="smallbtn danger" onclick="del('workers','${w.id}')">Futa</button></span></div>`).join("")||"Hakuna wafanyakazi";
 const ad=$("attDate").value,attOf=w=>ATT.find(a=>a.workerId===w.id&&a.date===ad);
 const attList=W.filter(w=>{const a=attOf(w),st=a?a.status:"";
 return attFilter==="all"||(attFilter==="present"&&(st==="present"||st==="out"))||st===attFilter});
