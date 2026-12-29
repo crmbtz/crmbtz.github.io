@@ -259,7 +259,7 @@ const auth=firebase.auth(),db=firebase.firestore(),ADMIN="crmbadmin@gmail.com";
 const DC=c=>db.collection(c),DU=id=>DC("users").doc(id),UC=c=>DU(uid).collection(c),SC=c=>DU(shopId).collection(c);
 const LS=localStorage,al=alert,cf=confirm,pr=prompt,F="\nFormat sahihi: ",QA=s=>document.querySelectorAll(s);
 const hide=id=>$(id).classList.add("hidden"),show=id=>$(id).classList.remove("hidden"),tog=(id,v)=>$(id).classList.toggle("hidden",v);
-let uid=null,profile={},P=[],S=[],E=[],D=[],W=[],O=[],R=[],CR=[],DR=[],CUST=[],PAY=[],H=[],U=[],AC=[],AW=[],ATT=[],un=[],shopUn=[],shop={},shopId=null,counts={w:0,c:0},attFilter="all",notifs=[],swReg=null,selPhotos=[],custCurrentTab="home",shopLoading=false;
+let uid=null,profile={},P=[],S=[],E=[],D=[],W=[],O=[],R=[],CR=[],DR=[],CUST=[],PAY=[],H=[],U=[],AC=[],AW=[],ATT=[],un=[],shopUn=[],shop={},shopId=null,counts={w:0,c:0},attFilter="all",notifs=[],swReg=null,selPhotos=[],custCurrentTab="home",shopLoading=false,shopQueued=false,busy={};
 let settings={fee:1000,name:"HALFANI HAMISI HAMADI",airtel:"65877090",mixx:"44468640",mpesa:"35642334",halo:"251171360"};
 const BANKS="CRDB,NMB,NBC,Stanbic,Absa,Equity,KCB,DTB,Exim,NCBA,Access,Amana,Azania,DCB,Ecobank,GTBank,PBZ,UBA".split(",");
 const TABS=[["dashboard","Nyumbani"],["products","Stock"],["orders","Oda"],["discounts","Punguzo"],["sales","Mauzo"],["expenses","Matumizi"],["debts","Madeni"],["people","Watu"],["attendance","Mahudhurio"],["reports","Ripoti"],["payment","Ada"],["settings","Settings"],["help","Help Center"]];
@@ -295,7 +295,7 @@ const eEmail=v=>vEmail((v||"").trim())?"":"Kosa: Email si sahihi."+F+"jina@gmail
 const ePass=v=>strong(v||"")?"":"Kosa: Password si sahihi."+F+"angalau herufi 8, herufi kubwa 1, ndogo 1, namba 1 na alama 1.\nMfano: Juma@2026";
 const eNida=v=>/^\d{8}-\d{5}-\d{5}-\d{2}$/.test(v||"")?"":"Kosa: NIDA si sahihi."+F+"11020126-13106-00002-24";
 const eTin=v=>/^\d{3}-\d{3}-\d{3}$/.test(v||"")?"":"Kosa: TIN si sahihi."+F+"123-456-789";
-const eTxn=v=>(v||"").trim()?"":"Kosa: Transaction ID haijajazwa."+F+"andika namba/herufi ulizopata kwenye SMS ya malipo, mfano TB1356899335";
+const eTxn=v=>/^[A-Za-z0-9-]{4,}$/.test((v||"").trim())?"":"Kosa: Transaction ID si sahihi."+F+"andika namba/herufi ulizopata kwenye SMS ya malipo, mfano TB1356899335";
 function onlyPhone(i){i.value=i.value.replace(/\D/g,"").slice(0,10)}
 function fmt(i,ps){let d=i.value.replace(/\D/g,""),o=[],p=0;ps.forEach(n=>{o.push(d.slice(p,p+n));p+=n});i.value=o.filter(Boolean).join("-")}
 function togglePw(id,b){const i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁":"🙈"}
@@ -478,25 +478,28 @@ person:CAP($("retPerson").value),phone:$("retPhone").value,supplier:p.supplier||
 reason:$("retReason").value.trim(),createdAt:Date.now()});
 b.update(UC("products").doc(p.id),{qty:type==="inward"?p.qty+qty:p.qty-qty});
 await b.commit();clear(["retPerson","retPhone","retReason"]);$("retQty").value=1;al("Return imehifadhiwa")}
-async function approveCustReturn(id){const r=CR.find(x=>x.id===id),p=P.find(x=>x.id===r.productId);
-if(!p||!cf("Kubali Return Inward?"))return;const b=db.batch();
+async function approveCustReturn(id){if(busy[id])return;busy[id]=1;
+try{const r=CR.find(x=>x.id===id),p=P.find(x=>x.id===r.productId);
+if(!r||r.status!=="pending"||!p||!cf("Kubali Return Inward?"))return;const b=db.batch();
 b.set(UC("returns").doc(),{type:"inward",productId:p.id,productName:p.name,qty:r.qty,person:CAP(r.customer),
 phone:r.phone,supplier:p.supplier||"",buyPrice:p.buyPrice,sellPrice:p.sellPrice,reason:r.reason,createdAt:Date.now()});
 b.update(UC("products").doc(p.id),{qty:p.qty+r.qty});
 b.update(UC("customerReturns").doc(id),{status:"approved"});
 b.set(UC("customers").doc(r.phone),{lastReturnStatus:"approved",updatedAt:Date.now()},{merge:true});
-await b.commit();al("Return Inward imeongezeka automatic")}
-async function rejectCustReturn(id){const r=CR.find(x=>x.id===id);
+await b.commit();al("Return Inward imeongezeka automatic")}finally{delete busy[id]}}
+async function rejectCustReturn(id){if(busy[id])return;busy[id]=1;
+try{const r=CR.find(x=>x.id===id);if(!r||r.status!=="pending")return;
 await UC("customerReturns").doc(id).update({status:"rejected"});
-await UC("customers").doc(r.phone).set({lastReturnStatus:"rejected"},{merge:true})}
-async function respondDiscount(id,action){const r=DR.find(x=>x.id===id);if(!r)return;
+await UC("customers").doc(r.phone).set({lastReturnStatus:"rejected"},{merge:true})}finally{delete busy[id]}}
+async function respondDiscount(id,action){if(busy[id])return;busy[id]=1;
+try{const r=DR.find(x=>x.id===id);if(!r||r.status!=="pending")return;
 const ref=UC("discountRequests").doc(id);
 if(action==="approve"){await ref.update({status:"approved",approvedPercent:r.requestedPercent,respondedAt:Date.now()});al("Umekubali punguzo la "+r.requestedPercent+"%")}
 else if(action==="reject"){if(cf("Kataa ombi la punguzo?"))await ref.update({status:"rejected",respondedAt:Date.now()})}
 else{const n=Number(pr("Chagua punguzo unalotoa, 1 hadi 5 (%)"));
 if(!Number.isInteger(n)||n<1||n>5)return al("Kosa: Punguzo si sahihi."+F+"andika namba nzima 1, 2, 3, 4 au 5 pekee");
 await ref.update({status:"counter",approvedPercent:n,respondedAt:Date.now()});
-al("Umemtumia mteja punguzo la "+n+"%, anasubiriwa kukubali")}}
+al("Umemtumia mteja punguzo la "+n+"%, anasubiriwa kukubali")}}finally{delete busy[id]}}
 async function claimTxn(t){const r=DC("paymentTxns").doc(t);if((await r.get()).exists)return false;
 await r.set({createdAt:Date.now()});return true}
 async function addSale(){const p=P.find(x=>x.id===$("saleProduct").value),qty=+$("saleQty").value||0,txn=$("saleTxn").value.trim().toUpperCase();
@@ -509,9 +512,10 @@ const er=eName($("saleCustomer").value,"Majina ya mteja")||ePhone($("salePhone")
 if($("saleAddress").value.trim()&&!vAddr($("saleAddress").value))return al(eAddr($("saleAddress").value));
 if(["M-Pesa","Mixx by Yas","Airtel Money","Halopesa","Bank"].includes($("saleMethod").value)&&!txn)
 return al("Kosa: Transaction ID haijajazwa.\nMalipo ya mtandao wa simu na benki lazima yawe na Transaction ID."+F+"andika namba/herufi ulizopata kwenye SMS au benki, mfano TB1356899335");
-if(txn&&!(await claimTxn(txn)))return al("Transaction ID imeshatumika");
+if(txn){const te=eTxn(txn);if(te)return al(te)}
 const total=p.sellPrice*qty,paid=$("salePaid").value===""?total:+$("salePaid").value;
 if(paid<0||paid>total)return al("Kosa: Alilipa sasa si sahihi."+F+"kiasi kisiwe zaidi ya jumla "+M(total));
+if(txn&&!(await claimTxn(txn)))return al("Transaction ID imeshatumika");
 const sale={productId:p.id,productName:p.name,stockId:p.stockId,qty,sellPrice:p.sellPrice,buyPrice:p.buyPrice,total,
 cost:p.buyPrice*qty,paid,customer:CAP($("saleCustomer").value),phone:$("salePhone").value,
 address:$("saleAddress").value.trim(),method:$("saleMethod").value,txnId:txn,createdAt:Date.now()},b=db.batch();
@@ -526,20 +530,26 @@ return "*** "+(biz.businessName||"CRMB")+" ***\n"+(biz.address||"")+"\n"+s.produ
 "\nJumla: "+M(total)+"\nImelipwa: "+M(paid)+
 (debt>0?"\nDeni lililobaki: "+M(debt):"\nDeni lililobaki: "+M(0))+
 "\n"+new Date(s.createdAt).toLocaleString()+"\nAsante, karibu tena!"}
-function showReceipt(s,biz){window._r=receiptText(s,biz);
+function showReceipt(s,biz){window._r=receiptText(s,biz);window._rEmail=s.email||"";
 const wa=s.phone?"255"+s.phone.replace(/^0/,""):"";
 $("receiptBox").innerHTML=`<div class=modal><div class=receipt>${X(window._r)}
 ${wa?`<a href="https://wa.me/${wa}?text=${encodeURIComponent(window._r)}" target=_blank><button>Tuma risiti WhatsApp</button></a>`:""}
-<button class=alt onclick="location.href='mailto:${s.email||""}?subject=Risiti&body='+encodeURIComponent(window._r)">Tuma risiti Email</button>
+<button class=alt onclick="sendReceiptEmail()">Tuma risiti Email</button>
 <button class=alt onclick="receiptBox.innerHTML=''">Funga</button></div></div>`}
+function sendReceiptEmail(){let em=window._rEmail;
+if(!em)em=pr("Andika email ya mteja anayetumiwa risiti");
+if(!em)return;em=em.trim().toLowerCase();
+const er=eEmail(em);if(er)return al(er);
+location.href="mailto:"+encodeURIComponent(em)+"?subject="+encodeURIComponent("Risiti ya CRMB")+"&body="+encodeURIComponent(window._r)}
 const protectedSale=s=>s.debtSettledAt||s.debtForgivenAt||normTxt(s.productName)==="malipo ya deni";
 async function deleteSale(id){const s=S.find(x=>x.id===id);
 if(protectedSale(s))return al("Mauzo haya hayawezi kufutwa. Deni lake limelipwa au kusamehewa, ni kumbukumbu ya kudumu.");
 if(!cf("Futa na kurudisha stock?"))return;
 const p=P.find(x=>x.id===s.productId),b=db.batch();
 b.delete(UC("sales").doc(id));if(p)b.update(UC("products").doc(p.id),{qty:p.qty+s.qty});await b.commit()}
-async function verifyOrder(id){const o=O.find(x=>x.id===id),p=P.find(x=>x.id===o.productId);
-if(o.status!=="pending"||!p||p.qty<1)return al("Oda/stock si sahihi");
+async function verifyOrder(id){if(busy[id])return;busy[id]=1;
+try{const o=O.find(x=>x.id===id),p=P.find(x=>x.id===o.productId);
+if(!o||o.status!=="pending"||!p||p.qty<1)return al("Oda/stock si sahihi");
 if(B(p.name+" "+(p.description||"")))return al("Bidhaa hii imekatazwa");
 if(!cf("Thibitisha "+M(o.price)+" Transaction ID "+o.txnId+"?"))return;
 const b=db.batch();
@@ -551,12 +561,14 @@ b.set(UC("sales").doc(),sale);b.update(UC("products").doc(p.id),{qty:p.qty-1});
 b.update(UC("orders").doc(id),{status:"verified",receipt:receiptText(sale,profile),verifiedAt:Date.now()});
 if(o.discountId)b.update(UC("discountRequests").doc(o.discountId),{status:"used",usedAt:Date.now()});
 b.set(UC("customers").doc(o.phone),{lastTxn:o.txnId,lastOrderStatus:"verified",receipt:receiptText(sale,profile)},{merge:true});
-await b.commit();showReceipt(sale,profile)}
-async function rejectOrder(id){const o=O.find(x=>x.id===id);if(!cf("Kataa oda?"))return;
+await b.commit();showReceipt(sale,profile)}finally{delete busy[id]}}
+async function rejectOrder(id){if(busy[id])return;busy[id]=1;
+try{const o=O.find(x=>x.id===id);if(!o||o.status!=="pending"||!cf("Kataa oda?"))return;
 const b=db.batch();
 b.update(UC("orders").doc(id),{status:"rejected",receipt:"",rejectedAt:Date.now()});
 if(o.discountId)b.update(UC("discountRequests").doc(o.discountId),{status:"approved"});
-b.set(UC("customers").doc(o.phone),{lastTxn:o.txnId,lastOrderStatus:"rejected",receipt:""},{merge:true});await b.commit()}
+b.set(UC("customers").doc(o.phone),{lastTxn:o.txnId,lastOrderStatus:"rejected",receipt:""},{merge:true});
+await b.commit()}finally{delete busy[id]}}
 const salaryDue=w=>Math.max((w.createdAt||0)+30*864e5,(w.lastSalaryAt||0)+30*864e5);
 function expenseCatChange(){const sal=$("eCat").value==="Mshahara";
 tog("eWorker",!sal);tog("ePayee",sal);
@@ -741,7 +753,8 @@ clear(["cName","cPhone","cAddress","cEmail","cPass"]);$("cPhoto").value="";apply
 await loadShop();backToProduct()}
 function fillCust(){const c=getCust();if(!c)return;
 $("custInfo").innerHTML=`${c.photo?`<img class=passport src="${c.photo}" onclick="zoom(this.src)">`:""}<p><b>${X(c.name)}</b><br>${X(c.email)}<br>${X(c.phone)}<br>${X(c.address)}</p>`;
-$("csPhone").value=c.phone;$("csAddress").value=c.address}
+if(document.activeElement!==$("csPhone"))$("csPhone").value=c.phone;
+if(document.activeElement!==$("csAddress"))$("csAddress").value=c.address}
 async function saveCustSettings(){const c=getCust(),oldPhone=c.phone;
 const er=ePhone($("csPhone").value)||eAddr($("csAddress").value);if(er)return al(er);
 c.phone=$("csPhone").value;c.address=$("csAddress").value.trim();LS.crmbCustomer=JSON.stringify(c);
@@ -755,18 +768,18 @@ try{const u=auth.currentUser;if(!u)return al("Ingia kwanza");
 await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$("csOld").value));
 await u.updatePassword($("csNew").value);clear(["csOld","csNew","csNew2"]);al("Password imebadilishwa")}
 catch(e){al("Kosa: Password ya sasa si sahihi."+F+"andika password unayotumia kuingia sasa")}}
-async function custLogout(){LS.crmbOut="1";shopUn.forEach(u=>u());shopUn=[];
+async function custLogout(){LS.crmbOut="1";shopUn.forEach(u=>u());shopUn=[];shopWatchKey="";
 try{await auth.signOut()}catch(e){}custCurrentTab="home";loadShop();custTab("home")}
 async function custLogin(){const em=$("clEmail").value.trim().toLowerCase(),pw=$("clPass").value;
 const er=eEmail(em);if(er)return al(er);
 if(!pw)return al("Kosa: Password haijajazwa."+F+"andika password uliyojisajilia");
 let c=getCust();
 try{await auth.signInWithEmailAndPassword(em,pw)}
-catch(err){if(c&&c.email.toLowerCase()===em&&c.pass===pw){
+catch(err){if(c&&(c.email||"").toLowerCase()===em&&c.pass===pw){
 try{await auth.createUserWithEmailAndPassword(em,pw)}
 catch(e2){return al("Imeshindikana kuhamisha akaunti yako. Jaribu Umesahau password.")}}
 else return al("Kosa: Email au password si sahihi."+F+"tumia email na password uliyojisajilia kwenye duka hili. Kama umesahau, bonyeza Umesahau password.")}
-if(!c||c.email.toLowerCase()!==em){
+if(!c||(c.email||"").toLowerCase()!==em){
 const q=await SC("customers").where("email","==",em).limit(1).get();
 if(q.empty)return al("Akaunti ipo, lakini taarifa zako hazipo kwenye duka hili. Jisajili kwenye duka hili kwanza.");
 const d=q.docs[0].data();
@@ -866,7 +879,7 @@ shopReloadTimer=setTimeout(()=>{if(!$("receiptBox").innerHTML)loadShop()},400)};
 shopUn.push(SC("products").onSnapshot(reload,()=>{}));
 if(email)["discountRequests","orders","customerReturns"].forEach(c=>
 shopUn.push(SC(c).where("email","==",email).onSnapshot(reload,()=>{})))}
-async function loadShop(){if(shopLoading)return;shopLoading=true;
+async function loadShop(){if(shopLoading){shopQueued=true;return}shopLoading=true;
 try{shopId=shopParam();show("shopPage");applyTheme();
 const doc=await DU(shopId).get();
 if(!doc.exists){$("shopName").textContent="Duka halikupatikana";return}
@@ -905,7 +918,7 @@ btns=`<button onclick="orderItem('${p.id}','${d.id}',${d.approvedPercent})">Nunu
 else if(d&&d.status==="rejected")discHtml=`<p class=warn>❌ Ombi lako la punguzo ${d.requestedPercent}% limekataliwa na mfanyabiashara<br>${dt(d.respondedAt||d.createdAt)}</p>`;
 else if(d&&d.status==="customerRejected")discHtml=`<p class=s>Ulikataa punguzo lililotolewa, bei ni ya awali</p>`;
 else if(d&&d.status==="inUse")discHtml=`<p class=s>⏳ Malipo yako yanasubiri uthibitisho wa mfanyabiashara</p>`;
-else if(d&&d.status==="used")discHtml=`<p class=ok>✅ Punguzo lilitumika, malipo yamethibitishwa</p>`;
+else if(d&&d.status==="used")discHtml="";
 if(!btns)btns=(d&&["pending","counter","inUse"].includes(d.status))?"":`<button ${p.qty<1?"disabled":""} onclick="orderItem('${p.id}','',0)">Nunua</button><button class=alt onclick="requestDiscount('${p.id}')">Omba punguzo</button>`;
 const photos=p.photos&&p.photos.length?p.photos:(p.photo?[p.photo]:[]);
 return `<div class=card id=p_${p.id}>${photos.length?`<div class=gallery>${photos.map(s=>`<img src="${s}" onclick="zoom(this.src)">`).join("")}</div>`:""}
@@ -944,7 +957,8 @@ n.push({id:"disc"+d.id+d.status,go:"c:products",text:"Punguzo la "+d.productName
 myRets.forEach(r=>{if(r.status!=="pending")n.push({id:"ret"+r.id+r.status,go:"c:return",
 text:"Return ya "+r.productName+": "+(r.status==="approved"?"imekubaliwa":"imekataliwa")})});
 setNotifs(logged?n:[]);
-}finally{shopLoading=false}}
+}finally{shopLoading=false;
+if(shopQueued){shopQueued=false;loadShop()}}}
 function render(){
 if(shopParam())return;
 const isAdmin=auth.currentUser&&auth.currentUser.email.toLowerCase()===ADMIN;
