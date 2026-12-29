@@ -175,11 +175,11 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <div class=card><h3>Historia ya mauzo</h3><div id=salesList></div></div></div>
 <div id=tab-expenses class=hidden><div class=card><h3>Ongeza matumizi</h3>
 <select id=eCat onchange="expenseCatChange()"></select>
-<select id=eWorker class=hidden onchange="expenseWorkerChange()"></select>
+<select id=eWorker onchange="expenseWorkerChange()"></select>
 <p class=s id=eSalaryInfo></p>
-<input id=eAmount type=number placeholder=Kiasi>
-<input id=ePayee class=cap placeholder="MAJINA MATATU YA ALIYELIPWA">
-<input id=ePayeePhone maxlength=10 oninput="onlyPhone(this)" placeholder="Simu yake">
+<input id=eAmount type=number placeholder=Kiasi readonly>
+<input id=ePayee class="cap hidden" placeholder="MAJINA MATATU YA ALIYELIPWA">
+<input id=ePayeePhone maxlength=10 oninput="onlyPhone(this)" placeholder="Simu yake" readonly>
 <button onclick="addExpense()">Hifadhi</button></div>
 <div class=card><h3>Historia ya matumizi</h3><div id=expenseList></div></div></div>
 <div id=tab-debts class=hidden><div class=card><h3>Ongeza deni</h3>
@@ -404,7 +404,7 @@ const bad=B(name+" "+desc);
 if(bad)return al("Bidhaa imekataliwa. Mfumo umekagua jina na maelezo na kubaini neno la bidhaa haramu: "+bad+"\nBidhaa za haramu haziruhusiwi CRMB.");
 if(sell<=buy)return al("Imekataliwa: bei ya kuuza inaleta hasara. Bei ya kuuza lazima iwe kubwa kuliko bei ya kununua.");
 if(sell>=buy*2)return al("Faida 50/50 hairuhusiwi");
-const dup=P.find(p=>p.id!==$("editId").value&&normTxt(p.name)===normTxt(name));
+const dup=!$("editId").value?P.find(p=>normTxt(p.name)===normTxt(name)):null;
 if(dup){if(cf("Bidhaa hii tayari ipo kwenye stock: "+dup.name+" ("+(dup.stockId||"")+"), stock "+dup.qty+".\nHuwezi kuiweka tena kama bidhaa mpya.\n\nBonyeza OK ku-edit iliyopo, au Cancel kuacha."))editProduct(dup.id);return}
 const photos=[];for(const f of[...$("pPhoto").files].slice(0,4))photos.push(await PF(f));
 const data={name,description:desc,supplier:CAP($("pSupplier").value),
@@ -599,7 +599,7 @@ clear(["payName"+s,"payTxn"+s,"payPhone"+s]);al("Uthibitisho umetumwa")}
 function payTypeChange(){const type=$("shopPayType").value,old=(profile.shopPay&&profile.shopPay.items)||[];
 $("paySlots").innerHTML=[0,1,2,3].map(i=>type==="lipa"
 ?`<label>${["Airtel Money","M-Pesa","Halopesa","Mixx by Yas"][i]}</label><input id=payVal${i} value="${X((old[i]||{}).value||"")}">`
-:`<label>Benki ${i+1}</label><select id=payBank${i}><option value="">Chagua benki</option>${BANKS.map(b=>`<option ${(old[i]||{}).label===b+" Bank"?"selected":""}>${b} Bank`).join("")}</select><input id=payVal${i} placeholder="Namba ya akaunti" value="${X((old[i]||{}).value||"")}">`).join("")}
+:`<label>Benki ${i+1}</label><select id=payBank${i}><option value="">Chagua benki</option>${BANKS.map(b=>`<option ${(old[i]||{}).label===b+" Bank"?"selected":""}>${b} Bank</option>`).join("")}</select><input id=payVal${i} placeholder="Namba ya akaunti" value="${X((old[i]||{}).value||"")}">`).join("")}
 async function saveShopPay(){const er=eName($("shopPayName").value,"Majina ya mpokeaji");if(er)return al(er);
 const type=$("shopPayType").value,items=[];
 for(let i=0;i<4;i++){const v=$("payVal"+i).value.trim();if(v)items.push({label:type==="lipa"?["Airtel Money","M-Pesa","Halopesa","Mixx by Yas"][i]:$("payBank"+i).value,value:v})}
