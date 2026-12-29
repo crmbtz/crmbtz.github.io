@@ -147,7 +147,7 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <div id=tab-products class=hidden><div class=card><h3>Ongeza bidhaa</h3>
 <input type=hidden id=editId><input id=pName class=cap placeholder="JINA LA BIDHAA">
 <textarea id=pDesc placeholder="Maelezo ya bidhaa"></textarea>
-<label>Picha za bidhaa</label><input id=pPhoto type=file accept=image/* multiple>
+<label>Picha za bidhaa (1 hadi 30)</label><input id=pPhoto type=file accept=image/* multiple>
 <input id=pSupplier class=cap placeholder="UMENUNUA KWA NANI? MAJINA MATATU">
 <input id=pSupplierPhone maxlength=10 oninput="onlyPhone(this)" placeholder="Simu yake">
 <label><input type=checkbox id=pReg style=width:auto> Inahitaji usajili (gari/pikipiki/bajaji)</label>
@@ -331,11 +331,11 @@ function saveTheme(p){LS[themeKey()]=JSON.stringify({...JSON.parse(LS[themeKey()
 function setColor(v){saveTheme({color:v})}
 async function setBg(i){saveTheme({bg:await PD(i)})}
 function removeBg(){saveTheme({bg:""});al("Background imeondolewa kwako tu")}
-function PF(f,pass){return new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");
+function PF(f,pass,small){return new Promise(res=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");
 if(pass){c.width=600;c.height=800;const r=Math.max(600/img.width,800/img.height),w=img.width*r,h=img.height*r;
-c.getContext("2d").drawImage(img,(600-w)/2,(800-h)/2,w,h)}else{const r=Math.min(1,500/img.width);
+c.getContext("2d").drawImage(img,(600-w)/2,(800-h)/2,w,h)}else{const r=Math.min(1,(small?320:500)/img.width);
 c.width=img.width*r;c.height=img.height*r;c.getContext("2d").drawImage(img,0,0,c.width,c.height)}
-res(c.toDataURL("image/jpeg",.6))};img.src=URL.createObjectURL(f)})}
+res(c.toDataURL("image/jpeg",small?.5:.6))};img.src=URL.createObjectURL(f)})}
 const PD=(i,p)=>i.files[0]?PF(i.files[0],p):Promise.resolve("");
 async function preview(i,id){const d=await PD(i,true);if(d){$(id).src=d;show(id)}}
 function barChart(rows){const max=Math.max(1,...rows.map(r=>Math.abs(r[1])));
@@ -399,14 +399,15 @@ if($("pBuy").value===""||buy<=0)return al("Kosa: Bei ya kununua si sahihi."+F+"a
 if($("pSell").value===""||sell<=0)return al("Kosa: Bei ya kuuza si sahihi."+F+"andika namba zaidi ya sifuri, mfano 2800000");
 if(qty===""||+qty<=0)return al("Kosa: Idadi ya bidhaa si sahihi."+F+"andika namba zaidi ya sifuri, mfano 50");
 if(alertLevel===""||+alertLevel<0)return al("Kosa: Arifa ya stock haijajazwa."+F+"andika idadi ambayo stock ikifika upate arifa, mfano 5");
-if(!$("editId").value&&!$("pPhoto").files[0])return al("Kosa: Picha ya bidhaa haijawekwa."+F+"bonyeza Picha za bidhaa, chagua picha halisi ya bidhaa");
+if(!$("editId").value&&!$("pPhoto").files[0])return al("Kosa: Picha ya bidhaa haijawekwa."+F+"bonyeza Picha za bidhaa, chagua picha 1 hadi 30 za bidhaa");
+if($("pPhoto").files.length>30)return al("Kosa: Picha zimezidi 30. Umechagua "+$("pPhoto").files.length+"."+F+"chagua picha 1 hadi 30 pekee kwa kila bidhaa");
 const bad=B(name+" "+desc);
 if(bad)return al("Bidhaa imekataliwa. Mfumo umekagua jina na maelezo na kubaini neno la bidhaa haramu: "+bad+"\nBidhaa za haramu haziruhusiwi CRMB.");
 if(sell<=buy)return al("Imekataliwa: bei ya kuuza inaleta hasara. Bei ya kuuza lazima iwe kubwa kuliko bei ya kununua.");
 if(sell>=buy*2)return al("Faida 50/50 hairuhusiwi");
 const dup=!$("editId").value?P.find(p=>normTxt(p.name)===normTxt(name)):null;
 if(dup){if(cf("Bidhaa hii tayari ipo kwenye stock: "+dup.name+" ("+(dup.stockId||"")+"), stock "+dup.qty+".\nHuwezi kuiweka tena kama bidhaa mpya.\n\nBonyeza OK ku-edit iliyopo, au Cancel kuacha."))editProduct(dup.id);return}
-const photos=[];for(const f of[...$("pPhoto").files].slice(0,4))photos.push(await PF(f));
+const photos=[];for(const f of[...$("pPhoto").files].slice(0,30))photos.push(await PF(f,false,true));
 const data={name,description:desc,supplier:CAP($("pSupplier").value),
 supplierPhone:$("pSupplierPhone").value,needsRegistration:$("pReg").checked||/gari|pikipiki|bajaji/i.test(name),
 buyPrice:buy,sellPrice:sell,qty:+qty,initialQty:+qty,alertLevel:+alertLevel};
@@ -839,7 +840,7 @@ btns=`<button onclick="orderItem('${p.id}','${d.id}',${d.approvedPercent})">Nunu
 if(!btns)btns=(d&&["pending","counter"].includes(d.status))?"":`<button ${p.qty<1?"disabled":""} onclick="orderItem('${p.id}','',0)">Nunua</button><button class=alt onclick="requestDiscount('${p.id}')">Omba punguzo</button>`;
 const photos=p.photos&&p.photos.length?p.photos:(p.photo?[p.photo]:[]);
 return `<div class=card id=p_${p.id}>${photos.length?`<div class=gallery>${photos.map(s=>`<img src="${s}" onclick="zoom(this.src)">`).join("")}</div>`:""}
-<h3>${X(p.name)}</h3><p class=s>${X(p.stockId||"")} | Stock ${p.qty}</p>
+<h3>${X(p.name)}</h3><p class=s>${X(p.stockId||"")} | Stock ${p.qty} | Picha ${photos.length}</p>
 <p>${X(p.description||"")}</p><p class=price>${M(price)}</p>${discHtml}${btns}</div>`}).join("")||"<div class=card>Hakuna bidhaa</div>";
 let mine=JSON.parse(LS["crmbOrders_"+shopId]||"[]"),custDoc={},myRets=[];
 if(logged){try{
@@ -928,11 +929,11 @@ $("dashStats").innerHTML=[["💰 Mauzo ya leo",M(sum(dayS,s=>s.total))],
 const low=P.filter(p=>p.qty<=p.alertLevel);
 $("smartStock").innerHTML=(low.length?"":`<p class=ok>✅ Inaendelea vizuri</p>`)+
 P.map(p=>`<div class=i><span>📦 ${X(p.name)}<br><span class=s>Imebaki ${p.qty} | Zilizouzwa ${sum(S.filter(s=>s.productId===p.id),s=>s.qty||1)}</span></span>${p.qty<=p.alertLevel?"<span class=warn>⚠️ Stock imepungua</span>":""}</div>`).join("");
-const saleHtml=(s,receipt)=>`<div class=i><span><b>${X(s.productName)}</b> x${s.qty||1}<br>${X(s.customer)} | ${M(s.total)} | Imelipwa ${M(s.paid==null?s.total:s.paid)}${s.total-(s.paid==null?s.total:s.paid)>0?" | <span class=warn>Deni "+M(s.total-s.paid)+"</span>":""}<br><span class=s>${dt(s.createdAt)}</span></span><span>${receipt?`<button class="b alt" onclick='showReceipt(${JSON.stringify(s).replace(/'/g,"&#39;")},profile)'>Risiti</button> `:""}<button class="b danger" onclick="deleteSale('${s.id}')">Futa</button></span></div>`;
+const saleHtml=(s,receipt)=>`<div class=i><span><b>${X(s.productName)}</b> x${s.qty||1}<br>${X(s.customer)} | ${M(s.total)} | Imelipwa ${M(s.paid==null?s.total:s.paid)}${s.total-(s.paid==null?s.total:s.paid)>0?" | <span class=warn>Deni "+M(s.total-s.paid)+"</span>":""}<br><span class=s>${dt(s.createdAt)}</span></span><span>${receipt?`<button class="b alt" onclick='showReceipt(${JSON.stringify(s).replace(/'/g,"&#39;")},profile)'>Risiti</button> <button class="b danger" onclick="deleteSale('${s.id}')">Futa</button>`:""}</span></div>`;
 $("recentSales").innerHTML=S.slice(0,5).map(s=>saleHtml(s,false)).join("")||"Hakuna mauzo";
 $("salesList").innerHTML=S.map(s=>saleHtml(s,true)).join("")||"Hakuna mauzo";
 const q=($("searchP").value||"").toLowerCase();
-$("productList").innerHTML=P.filter(p=>p.name.toLowerCase().includes(q)).map(p=>`<div class=i><span>${p.photo?`<img src="${p.photo}" onclick="zoom(this.src)">`:""} <b>${X(p.name)}</b> ${X(p.stockId||"")}<br>${X(p.description||"")}<br>Stock ${p.qty} | Nunua ${M(p.buyPrice)} | Uza ${M(p.sellPrice)}${B(p.name+" "+(p.description||""))?"<br><span class=warn>Bidhaa hii imekatazwa, haionekani dukani</span>":""}<br><span class=s>${dt(p.createdAt)}</span></span><span><button class="b alt" onclick="editProduct('${p.id}')">Badilisha</button> <button class="b danger" onclick="del('products','${p.id}')">Futa</button></span></div>`).join("")||"Hakuna bidhaa";
+$("productList").innerHTML=P.filter(p=>p.name.toLowerCase().includes(q)).map(p=>`<div class=i><span>${p.photo?`<img src="${p.photo}" onclick="zoom(this.src)">`:""} <b>${X(p.name)}</b> ${X(p.stockId||"")}<br>${X(p.description||"")}<br>Stock ${p.qty} | Picha ${(p.photos||[]).length||(p.photo?1:0)} | Nunua ${M(p.buyPrice)} | Uza ${M(p.sellPrice)}${B(p.name+" "+(p.description||""))?"<br><span class=warn>Bidhaa hii imekatazwa, haionekani dukani</span>":""}<br><span class=s>${dt(p.createdAt)}</span></span><span><button class="b alt" onclick="editProduct('${p.id}')">Badilisha</button> <button class="b danger" onclick="del('products','${p.id}')">Futa</button></span></div>`).join("")||"Hakuna bidhaa";
 const opts=P.map(p=>`<option value=${p.id}>${X(p.name)} - ${M(p.sellPrice)} (stock ${p.qty})</option>`).join("");
 if(document.activeElement.id!=="saleProduct")$("saleProduct").innerHTML=opts;
 if(document.activeElement.id!=="retProduct")$("retProduct").innerHTML=opts;
