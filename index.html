@@ -39,6 +39,7 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 .selPhotos{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
 .selPhotos div{flex:0 0 auto;text-align:center}
 .selPhotos img{width:110px;height:110px;object-fit:cover;border-radius:12px;display:block}
+details{border-bottom:1px solid #eee;padding:10px 0}summary{font-weight:800;color:var(--c)}
 </style></head><body>
 <header><h1>CRMB</h1><p>Comprehensive Retail Management for Businesses</p><p><i>Control, Run &amp; Manage Business</i></p></header>
 <button id=bell onclick="toggleNotif()">🔔 <span id=notifCount>0</span></button>
@@ -230,7 +231,21 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <input type=file accept=image/* onchange="setBg(this)"><button class=alt onclick="removeBg()">Ondoa background</button></div>
 <div class=card><button class=alt onclick="showPolicy('business')">Privacy Policy ya Mfanyabiashara</button>
 <button class=alt onclick="logout()">Logout</button></div></div>
-<div id=tab-help class=hidden><div class=card><h3>Help Center</h3><div id=helpList></div>
+<div id=tab-help class=hidden>
+<div class=card><h3>📘 Maelezo ya kutumia CRMB</h3>
+<p class=s>Soma kabla ya kufanya maamuzi. Bonyeza kichwa chochote kufungua maelezo yake.</p>
+<details><summary>1. Nyumbani na arifa</summary><p>Nyumbani inaonyesha mauzo, matumizi na faida ya leo, stock iliyobaki, Smart Stock na link/QR ya duka. Faida ya leo ni mauzo ya leo ukitoa gharama ya bidhaa zilizouzwa na matumizi ya leo. Kengele inaonyesha arifa; ukiibonyeza arifa inakupeleka sehemu husika na kuangaza rekodi, kisha arifa hiyo inafutika.</p></details>
+<details><summary>2. Stock na bidhaa</summary><p>Jaza jina, maelezo, picha 1 hadi 15, uliyenunua kwake na simu yake, bei ya kununua, bei ya kuuza, idadi na kiwango cha arifa. Picha ulizochagua zinaonekana na unaweza kufuta usizozitaka kabla ya kuhifadhi. Bidhaa yenye jina linalofanana na iliyopo haitahifadhiwa mara ya pili; mfumo utakuuliza u-edit iliyopo. Bei ya kuuza lazima izidi bei ya kununua na isiwe mara mbili au zaidi. Bidhaa haramu hukataliwa na hazionekani dukani kwa mteja.</p></details>
+<details><summary>3. Oda na punguzo</summary><p>Mteja akilipia dukani mtandaoni, oda inakuja Oda. Hakiki malipo kwenye simu/benki yako kabla ya kubonyeza Thibitisha; ukithibitisha, stock inapungua 1, mauzo yanarekodiwa na risiti inatengenezwa. Ukikataa, hakuna mauzo wala stock inayopungua. Punguzo ni 1% hadi 5% pekee; unaweza kukubali, kukataa, au kutoa punguzo jingine ndani ya kikomo hicho.</p></details>
+<details><summary>4. Mauzo na madeni ya mauzo</summary><p>Ukirekodi mauzo, stock inapungua kwa idadi uliyouza. Ukiandika alilipa sasa chini ya jumla, tofauti inakuwa deni automatic kwenye Madeni. Transaction ID moja haiwezi kutumika mara mbili. Historia ya mauzo ina risiti na Futa; ukifuta mauzo ya kawaida stock inarudi. Mauzo ambayo deni lake limelipwa au kusamehewa hayafutiki.</p></details>
+<details><summary>5. Matumizi na mshahara</summary><p>Matumizi hupunguza faida. Mshahara huchaguliwa kwa jina la mfanyakazi; kiasi na simu hujazwa automatic na haviwezi kubadilishwa. Mfanyakazi hulipwa mara ya kwanza baada ya siku 30 tangu kusajiliwa, kisha kila baada ya siku 30. Ada ya mfumo iliyothibitishwa na admin, mshahara, kulipa deni na deni lililosamehewa havifutiki kabisa. Matumizi mengine yanaweza kufutwa ndani ya masaa 72 tangu kurekodiwa; yakipita hayafutiki.</p></details>
+<details><summary>6. Madeni</summary><p>Namdai maana yake yeye atakukulipa; Ananidai maana yake wewe utamlipa. Akilipa deni unalodai, mauzo ya awali yanaandikwa imelipwa yote. Ukilipa deni unalodaiwa, inaingia Matumizi kama Kulipa Deni. Ukisamehe deni unalodai, inaingia kama hasara na faida inapungua. Rekodi za deni lililolipwa au kusamehewa hazifutiki kwenye historia.</p></details>
+<details><summary>7. Watu na mahudhurio</summary><p>Wateja waliojisajili dukani kwako wanaonekana Watu. Mfanyakazi lazima awe na majina matatu, picha ya passport, email, simu, address, nafasi na mshahara; jina, simu au email inayofanana na aliyepo hukataliwa. Mahudhurio ya leo: Ameingia, Hajaja au Ruhusa; aliyeingia baadaye hurekodi Ametoka. Tarehe zilizopita ni kumbukumbu pekee na hazibadilishwi.</p></details>
+<details><summary>8. Return</summary><p>Return Inward ni bidhaa kurudi dukani, stock inaongezeka na mauzo halisi hupungua kwenye ripoti. Return Outward ni kurudisha kwa supplier, stock inapungua. Ombi la mteja ukilikubali linakuwa Return Inward automatic; ukilikataa stock haibadiliki.</p></details>
+<details><summary>9. Ripoti inavyohesabiwa</summary><p>Chagua mwezi. Mauzo halisi ni Total Sales ukitoa Return Inward. COGS ni gharama ya bidhaa zilizouzwa ukitoa gharama ya Return Inward. Faida ghafi ni mauzo halisi ukitoa COGS. Faida halisi ni faida ghafi ukitoa matumizi yote ya mwezi, yakiwemo mshahara, ada na madeni yaliyosamehewa. Stock In ni thamani ya stock kwa bei ya kununua. Unaweza ku-download/print ripoti.</p></details>
+<details><summary>10. Ada, Settings na usalama</summary><p>Ada hulipwa kwa namba zilizoonyeshwa, kisha tuma majina matatu ya aliyelipa, njia, Transaction ID na simu. Admin akithibitisha, muda unaongezeka siku 30 na ada inaingia Matumizi automatic. Settings ina Payment Setting ya duka, simu, address, password, theme na background yako pekee. Tunza email na password yako; usimpe mtu password.</p></details>
+</div>
+<div class=card><h3>Help Center</h3><div id=helpList></div>
 <textarea id=helpText placeholder="Ujumbe kwa admin"></textarea>
 <input id=helpPhoto type=file accept=image/*>
 <button onclick="sendHelp('helpText','helpPhoto')">Tuma kwa admin</button></div></div>
@@ -438,6 +453,14 @@ $("pSupplier").value=p.supplier||"";$("pSupplierPhone").value=p.supplierPhone||"
 $("pBuy").value=p.buyPrice;$("pSell").value=p.sellPrice;$("pQty").value=p.qty;$("pAlert").value=p.alertLevel;
 selPhotos=(p.photos&&p.photos.length?p.photos:(p.photo?[p.photo]:[])).slice();renderSelPhotos();scrollTo(0,0)}
 async function del(c,id){if(cf("Una uhakika?"))await UC(c).doc(id).delete()}
+const protectedExpense=e=>{const t=normTxt((e.title||"")+" "+(e.category||""));
+return e.workerId||e.txnId&&t.includes("ada")||
+["ada ya mfumo","kodi ya mwezi ya mfumo","mshahara","kulipa deni","deni lililosamehewa"].some(x=>t.includes(x))};
+const canDeleteExpense=e=>!protectedExpense(e)&&Date.now()-(e.createdAt||0)<=72*36e5;
+async function deleteExpense(id){const e=E.find(x=>x.id===id);if(!e)return;
+if(protectedExpense(e))return al("Rekodi hii haiwezi kufutwa. Ada iliyothibitishwa, mshahara, kulipa deni na deni lililosamehewa ni kumbukumbu za kudumu.");
+if(Date.now()-(e.createdAt||0)>72*36e5)return al("Matumizi haya hayawezi kufutwa. Yamepita masaa 72 tangu kurekodiwa.");
+if(cf("Una uhakika?"))await UC("expenses").doc(id).delete()}
 function retInfo(){const p=P.find(x=>x.id===$("retProduct").value);if(!p)return;
 if($("retType").value==="outward"){$("retPerson").value=CAP(p.supplier);$("retPhone").value=p.supplierPhone||""}
 else{const s=S.find(x=>x.productId===p.id);$("retPerson").value=s?CAP(s.customer):"";$("retPhone").value=s?s.phone:""}
@@ -505,7 +528,10 @@ $("receiptBox").innerHTML=`<div class=modal><div class=receipt>${X(window._r)}
 ${wa?`<a href="https://wa.me/${wa}?text=${encodeURIComponent(window._r)}" target=_blank><button>Tuma risiti WhatsApp</button></a>`:""}
 <button class=alt onclick="location.href='mailto:${s.email||""}?subject=Risiti&body='+encodeURIComponent(window._r)">Tuma risiti Email</button>
 <button class=alt onclick="receiptBox.innerHTML=''">Funga</button></div></div>`}
-async function deleteSale(id){const s=S.find(x=>x.id===id);if(!cf("Futa na kurudisha stock?"))return;
+const protectedSale=s=>s.debtSettledAt||s.debtForgivenAt||normTxt(s.productName)==="malipo ya deni";
+async function deleteSale(id){const s=S.find(x=>x.id===id);
+if(protectedSale(s))return al("Mauzo haya hayawezi kufutwa. Deni lake limelipwa au kusamehewa, ni kumbukumbu ya kudumu.");
+if(!cf("Futa na kurudisha stock?"))return;
 const p=P.find(x=>x.id===s.productId),b=db.batch();
 b.delete(UC("sales").doc(id));if(p)b.update(UC("products").doc(p.id),{qty:p.qty+s.qty});await b.commit()}
 async function verifyOrder(id){const o=O.find(x=>x.id===id),p=P.find(x=>x.id===o.productId);
@@ -570,9 +596,9 @@ async function payDebt(id){const d=D.find(x=>x.id===id);
 if(!cf((d.type==="anadaiwa"?"Thibitisha amelipa: ":"Thibitisha umelipa: ")+d.name+" "+M(d.amount)+"?"))return;
 const b=db.batch();
 if(d.type==="anadaiwa"){const orig=origSale(d);
-if(orig)b.update(UC("sales").doc(orig.id),{paid:orig.total});
+if(orig)b.update(UC("sales").doc(orig.id),{paid:orig.total,debtSettledAt:Date.now()});
 else b.set(UC("sales").doc(),{productName:"Malipo ya deni",qty:1,sellPrice:d.amount,
-buyPrice:0,total:d.amount,cost:0,paid:d.amount,customer:CAP(d.name),phone:d.phone||"",method:"Cash",txnId:"",createdAt:Date.now()});}
+buyPrice:0,total:d.amount,cost:0,paid:d.amount,customer:CAP(d.name),phone:d.phone||"",method:"Cash",txnId:"",debtSettledAt:Date.now(),createdAt:Date.now()});}
 else b.set(UC("expenses").doc(),{title:"Kulipa deni",category:"Kulipa Deni",amount:d.amount,
 payee:CAP(d.name),payeePhone:d.phone||"",createdAt:Date.now()});
 b.delete(UC("debts").doc(id));await b.commit();
@@ -582,7 +608,7 @@ if(d.type!=="anadaiwa")return;
 const sababu=pr("Sababu ya kusamehe deni la "+d.name);if(sababu===null)return;
 if(!cf("Una uhakika umemsamehe "+d.name+" "+M(d.amount)+"?"))return;
 const b=db.batch(),orig=origSale(d);
-if(orig)b.update(UC("sales").doc(orig.id),{paid:orig.total});
+if(orig)b.update(UC("sales").doc(orig.id),{paid:orig.total,debtForgivenAt:Date.now()});
 b.set(UC("expenses").doc(),{title:"Deni lililosamehewa",category:"Deni Lililosamehewa",
 amount:d.amount,payee:CAP(d.name),payeePhone:d.phone||"",note:sababu,negative:true,createdAt:Date.now()});
 b.delete(UC("debts").doc(id));await b.commit();
@@ -947,7 +973,7 @@ $("dashStats").innerHTML=[["💰 Mauzo ya leo",M(sum(dayS,s=>s.total))],
 const low=P.filter(p=>p.qty<=p.alertLevel);
 $("smartStock").innerHTML=(low.length?"":`<p class=ok>✅ Inaendelea vizuri</p>`)+
 P.map(p=>`<div class=i><span>📦 ${X(p.name)}<br><span class=s>Imebaki ${p.qty} | Zilizouzwa ${sum(S.filter(s=>s.productId===p.id),s=>s.qty||1)}</span></span>${p.qty<=p.alertLevel?"<span class=warn>⚠️ Stock imepungua</span>":""}</div>`).join("");
-const saleHtml=(s,receipt)=>`<div class=i><span><b>${X(s.productName)}</b> x${s.qty||1}<br>${X(s.customer)} | ${M(s.total)} | Imelipwa ${M(s.paid==null?s.total:s.paid)}${s.total-(s.paid==null?s.total:s.paid)>0?" | <span class=warn>Deni "+M(s.total-s.paid)+"</span>":""}<br><span class=s>${dt(s.createdAt)}</span></span><span>${receipt?`<button class="b alt" onclick='showReceipt(${JSON.stringify(s).replace(/'/g,"&#39;")},profile)'>Risiti</button> <button class="b danger" onclick="deleteSale('${s.id}')">Futa</button>`:""}</span></div>`;
+const saleHtml=(s,receipt)=>`<div class=i><span><b>${X(s.productName)}</b> x${s.qty||1}<br>${X(s.customer)} | ${M(s.total)} | Imelipwa ${M(s.paid==null?s.total:s.paid)}${s.total-(s.paid==null?s.total:s.paid)>0?" | <span class=warn>Deni "+M(s.total-s.paid)+"</span>":""}<br><span class=s>${dt(s.createdAt)}</span></span><span>${receipt?`<button class="b alt" onclick='showReceipt(${JSON.stringify(s).replace(/'/g,"&#39;")},profile)'>Risiti</button>${protectedSale(s)?` <span class=s>🔒 Haifutiki</span>`:` <button class="b danger" onclick="deleteSale('${s.id}')">Futa</button>`}`:""}</span></div>`;
 $("recentSales").innerHTML=S.slice(0,5).map(s=>saleHtml(s,false)).join("")||"Hakuna mauzo";
 $("salesList").innerHTML=S.map(s=>saleHtml(s,true)).join("")||"Hakuna mauzo";
 const q=($("searchP").value||"").toLowerCase();
@@ -963,7 +989,7 @@ $("custReturnList").innerHTML=CR.map(r=>`<div class=i><span><b>${X(r.productName
 $("returnList").innerHTML=R.map(r=>`<div class=i><span><b>${r.type==="inward"?"Return Inward":"Return Outward"}</b> ${X(r.productName)} x${r.qty}<br>${X(r.person)} | ${X(r.reason||"")}<br><span class=s>${dt(r.createdAt)}</span></span></div>`).join("")||"Hakuna return";
 $("orderList").innerHTML=O.map(o=>`<div class=i><span><b>${X(o.productName)}</b><br>${X(o.customer)} | ${X(o.phone)}${o.payerName?"<br>Aliyelipa: "+X(o.payerName):""}<br>${M(o.price)} | ${X(o.method)} | ${X(o.txnId)}${o.tin?"<br>TIN "+X(o.tin):""}<br>${o.status}<br><span class=s>${dt(o.createdAt)}</span></span>${o.status==="pending"?`<span><button class=b onclick="verifyOrder('${o.id}')">Thibitisha</button> <button class="b danger" onclick="rejectOrder('${o.id}')">Kataa</button></span>`:""}</div>`).join("")||"Hakuna oda";
 $("discountList").innerHTML=DR.map(r=>`<div class=i><span><b>${X(r.productName)}</b><br>${X(r.customer)} | ${X(r.phone)}<br>Ameomba ${r.requestedPercent}% | ${X(r.reason||"")}<br>${r.status}${r.approvedPercent?" | "+r.approvedPercent+"%":""}<br><span class=s>${dt(r.createdAt)}</span></span>${r.status==="pending"?`<span><button class=b onclick="respondDiscount('${r.id}','approve')">Kubali</button> <button class="b alt" onclick="respondDiscount('${r.id}','counter')">Badilisha</button> <button class="b danger" onclick="respondDiscount('${r.id}','reject')">Kataa</button></span>`:""}</div>`).join("")||"Hakuna maombi";
-$("expenseList").innerHTML=E.map(e=>`<div class=i><span><b>${X(e.title)}</b><br>${X(e.payee||"")} | ${M(e.amount)}${e.note?" | "+X(e.note):""}<br><span class=s>${dt(e.createdAt)}</span></span><button class="b danger" onclick="del('expenses','${e.id}')">Futa</button></div>`).join("")||"Hakuna matumizi";
+$("expenseList").innerHTML=E.map(e=>`<div class=i><span><b>${X(e.title)}</b><br>${X(e.payee||"")} | ${M(e.amount)}${e.note?" | "+X(e.note):""}<br><span class=s>${dt(e.createdAt)}</span></span>${canDeleteExpense(e)?`<button class="b danger" onclick="deleteExpense('${e.id}')">Futa</button>`:`<span class=s>🔒 Haifutiki</span>`}</div>`).join("")||"Hakuna matumizi";
 $("debtList").innerHTML=D.map(d=>`<div class=i><span><b>${X(d.name)}</b> (${d.type==="anadaiwa"?"Namdai":"Ananidai"})<br>${M(d.amount)} | ${X(d.note||"")} | ${X(d.phone||"")}<br><span class=s>${dt(d.createdAt)}</span></span><span>${callBtns(d.phone)} <button class=b onclick="payDebt('${d.id}')">${d.type==="anadaiwa"?"Amelipa":"Nimelipa"}</button>${d.type==="anadaiwa"?` <button class="b alt" onclick="forgiveDebt('${d.id}')">Samehe</button>`:""} <button class="b danger" onclick="del('debts','${d.id}')">Futa</button></span></div>`).join("")||"Hakuna madeni";
 $("customerList").innerHTML=CUST.filter(c=>c.name).map(c=>`<div class=i><span>${c.photo?`<img src="${c.photo}" onclick="zoom(this.src)">`:""} <b>${X(c.name)}</b><br>${X(c.phone)} | ${X(c.email||"")}<br>${X(c.address||"")}<br><span class=s>${dt(c.createdAt)}</span></span><span>${callBtns(c.phone)}</span></div>`).join("")||"Hakuna wateja";
 $("workerList").innerHTML=W.map(w=>`<div class=i><span>${w.photo?`<img src="${w.photo}" onclick="zoom(this.src)">`:""} <b>${X(w.name)}</b><br>${X(w.role)} | ${M(w.salary)}<br>${X(w.phone)} | ${X(w.email||"")}<br>${X(w.address||"Address haijawekwa")}<br><span class=s>${dt(w.createdAt)}</span></span><span>${callBtns(w.phone)} <button class="b danger" onclick="del('workers','${w.id}')">Futa</button></span></div>`).join("")||"Hakuna wafanyakazi";
