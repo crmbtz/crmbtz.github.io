@@ -63,8 +63,8 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <button class=alt onclick="showPolicy('customer','agreeCust')">Soma Privacy Policy ya Mteja</button>
 <button onclick="saveCustomer()">Jisajili</button></div>
 <div class="grid hidden" id=custStats>
-<div class=t>Jumla ya manunuzi<br><b id=custTotal></b></div><div class=t>Bidhaa nilizonunua<br><b id=custBought></b></div>
-<div class=t>Bidhaa nilizorudisha<br><b id=custReturned></b></div><div class=t>Duka nililopo<br><b id=custShop></b></div></div></div>
+<div class=t>💰 Jumla ya manunuzi<br><b id=custTotal></b></div><div class=t>🛍️ Bidhaa nilizonunua<br><b id=custBought></b></div>
+<div class=t>↩️ Bidhaa nilizorudisha<br><b id=custReturned></b></div><div class=t>🏪 Duka nililopo<br><b id=custShop></b></div></div></div>
 <div id=cust-products class=hidden><div id=shopProducts></div></div>
 <div id=cust-history class=hidden><div class=card><h3>Historia ya manunuzi</h3><div id=myOrders></div></div></div>
 <div id=cust-payments class=hidden><div class=card><h3>Malipo na risiti</h3><div id=myPayments></div></div></div>
@@ -120,7 +120,7 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <button class=alt onclick="incomeDate.value='';render()">Onyesha mapato yote</button>
 <div class=grid id=incomeStats></div><div id=incomeList></div></div></div>
 <div id=admin-help class=hidden><div class=card><h3>Help Center</h3><div id=adminHelp></div></div></div>
-<div id=admin-reports class=hidden><div class=card><h3>📊 Ripoti</h3>
+<div id=admin-reports class=hidden><div class=card><h3>Ripoti</h3>
 <label>Chagua mwezi wa ripoti</label><input id=adminMonth type=month onchange="render()">
 <div class=grid id=adminReport></div><div id=adminChart></div>
 <button onclick="printReport('Ripoti ya Admin '+$('adminMonth').value,$('adminReport').innerHTML+$('adminChart').innerHTML)">Download PDF / Print ripoti</button>
@@ -140,9 +140,9 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <div class=card><h2 id=welcome></h2><p class=s id=bizInfo></p><p class=s id=subInfo></p></div>
 <nav id=bottomNav class=hidden></nav>
 <div id=tab-dashboard><div class=grid id=dashStats></div>
-<div class=card><h3>Smart Stock</h3><div id=smartStock></div></div>
-<div class=card><h3>Mauzo ya karibuni</h3><div id=recentSales></div></div>
-<div class=card><h3>Link na QR ya duka</h3><p class=s id=shopLink></p><img id=shopQr width=170>
+<div class=card><h3>⚠️ Smart Stock</h3><div id=smartStock></div></div>
+<div class=card><h3>🧾 Mauzo ya karibuni</h3><div id=recentSales></div></div>
+<div class=card><h3>🔗 Link na QR ya duka</h3><p class=s id=shopLink></p><img id=shopQr width=170>
 <button class=alt onclick="shareShop()">Tuma link WhatsApp</button></div></div>
 <div id=tab-products class=hidden><div class=card><h3>Ongeza bidhaa</h3>
 <input type=hidden id=editId><input id=pName class=cap placeholder="JINA LA BIDHAA">
@@ -195,15 +195,15 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <input id=wAddress placeholder="Mtaa, mkoa, house no"><select id=wRole></select>
 <input id=wSalary type=number placeholder=Mshahara><button onclick="addWorker()">Hifadhi mfanyakazi</button>
 <div id=workerList></div></div></div>
-<div id=tab-attendance class=hidden><div class=card><h3>🗓️ Mahudhurio</h3>
-<label>Chagua tarehe ya ripoti</label><input id=attDate type=date onchange="render()">
+<div id=tab-attendance class=hidden><div class=card><h3>Mahudhurio</h3>
+<label>📅 Chagua tarehe ya ripoti</label><input id=attDate type=date onchange="render()">
 <div class=grid id=attStats></div><div class=tabs id=attTabs></div><div id=attendanceList></div></div></div>
-<div id=tab-reports class=hidden><div class=card><h3>📊 Financial Report</h3>
-<label>Chagua mwezi wa ripoti</label><input id=reportMonth type=month onchange="render()">
+<div id=tab-reports class=hidden><div class=card><h3>Financial Report</h3>
+<label>📅 Chagua mwezi wa ripoti</label><input id=reportMonth type=month onchange="render()">
 <div id=reportBox></div><div id=reportChart></div>
 <button onclick="printReport('Ripoti ya '+profile.businessName+' '+$('reportMonth').value,$('reportBox').innerHTML+$('reportChart').innerHTML)">Download PDF / Print ripoti</button></div>
-<div class=card><h3>Wateja walionunua</h3><div id=reportCustomers></div></div>
-<div class=card><h3>Bidhaa zinazouzwa zaidi</h3><div id=bestList></div></div></div>
+<div class=card><h3>👥 Wateja walionunua</h3><div id=reportCustomers></div></div>
+<div class=card><h3>🏆 Bidhaa zinazouzwa zaidi</h3><div id=bestList></div></div></div>
 <div id=tab-payment class=hidden><div class=card><h3>Ada ya mfumo</h3>
 <p class=s id=subInfo2></p><div id=payInfo2></div><div id=feePay></div></div></div>
 <div id=tab-settings class=hidden><div class=card><h3>Taarifa zangu</h3><div id=myInfo></div></div>
@@ -238,11 +238,11 @@ const hide=id=>$(id).classList.add("hidden"),show=id=>$(id).classList.remove("hi
 let uid=null,profile={},P=[],S=[],E=[],D=[],W=[],O=[],R=[],CR=[],DR=[],CUST=[],PAY=[],H=[],U=[],AC=[],AW=[],ATT=[],un=[],shop={},shopId=null,counts={w:0,c:0},attFilter="all",notifs=[],swReg=null;
 let settings={fee:1000,name:"HALFANI HAMISI HAMADI",airtel:"65877090",mixx:"44468640",mpesa:"35642334",halo:"251171360"};
 const BANKS="CRDB,NMB,NBC,Stanbic,Absa,Equity,KCB,DTB,Exim,NCBA,Access,Amana,Azania,DCB,Ecobank,GTBank,PBZ,UBA".split(",");
-const TABS=[["dashboard","🏠 Nyumbani"],["products","Stock"],["orders","Oda"],["discounts","Punguzo"],["sales","Mauzo"],["expenses","Matumizi"],["debts","Madeni"],["people","Watu"],["attendance","🗓️ Mahudhurio"],["reports","📊 Ripoti"],["payment","Ada"],["settings","Settings"],["help","Help Center"]];
-const ADMIN_TABS=[["home","🏠 Nyumbani"],["merchants","Wafanyabiashara"],["customers","Wateja"],["payments","Malipo"],["income","Mapato"],["help","Help Center"],["reports","📊 Ripoti"],["settings","Settings"]];
+const TABS=[["dashboard","Nyumbani"],["products","Stock"],["orders","Oda"],["discounts","Punguzo"],["sales","Mauzo"],["expenses","Matumizi"],["debts","Madeni"],["people","Watu"],["attendance","Mahudhurio"],["reports","Ripoti"],["payment","Ada"],["settings","Settings"],["help","Help Center"]];
+const ADMIN_TABS=[["home","Nyumbani"],["merchants","Wafanyabiashara"],["customers","Wateja"],["payments","Malipo"],["income","Mapato"],["help","Help Center"],["reports","Ripoti"],["settings","Settings"]];
 $("bottomNav").innerHTML=TABS.map((t,i)=>`<button class="${i?'':'active'}" onclick="tab('${t[0]}',this)">${t[1]}</button>`).join("");
 $("adminTabs").innerHTML=ADMIN_TABS.map((t,i)=>`<button class="${i?'':'active'}" onclick="adminTab('${t[0]}',this)">${t[1]}</button>`).join("");
-$("attTabs").innerHTML=[["all","Wote"],["present","Waliokuja"],["absent","Wasiokuja"],["leave","Wenye ruhusa"]].map((t,i)=>`<button class="${i?'':'active'}" onclick="attFilter='${t[0]}';render()">${t[1]}</button>`).join("");
+$("attTabs").innerHTML=[["all","👥 Wote"],["present","✅ Waliokuja"],["absent","❌ Wasiokuja"],["leave","📝 Wenye ruhusa"]].map((t,i)=>`<button class="${i?'':'active'}" onclick="attFilter='${t[0]}';render()">${t[1]}</button>`).join("");
 const pwBox=(a,b,c)=>[a,b,c].map((id,i)=>`<div class=pw><input id=${id} type=password placeholder="${["Password ya sasa","Password mpya","Rudia password mpya"][i]}"><button onclick="togglePw('${id}',this)">👁</button></div>`).join("");
 $("custPw").innerHTML=pwBox("csOld","csNew","csNew2");$("adminPw").innerHTML=pwBox("aOld","aNew","aNew2");$("bizPw").innerHTML=pwBox("oldPass","newPass","newPass2");
 const feeForm=s=>`<label>Jina la aliyelipa, majina matatu</label><input id=payName${s} class=cap placeholder="MAJINA MATATU YA ALIYELIPA"><label>Njia ya malipo</label><select id=payMethod${s}><option>Airtel Money<option>Mixx by Yas<option>M-Pesa<option>Halopesa</select><label>Transaction ID</label><input id=payTxn${s} placeholder="Transaction ID"><label>Kiasi cha ada</label><input id=payAmount${s} type=number readonly><label>Simu ya aliyelipa</label><input id=payPhone${s} maxlength=10 oninput="onlyPhone(this)" placeholder="Namba uliyotumia kulipa"><button onclick="submitPayment('${s}')">Tuma uthibitisho</button>`;
@@ -630,7 +630,7 @@ if(n==="customers"||n==="reports"||n==="income")loadAdminCounts()}
 function custTab(n,b){["home","products","history","payments","return","settings"].forEach(t=>tog("cust-"+t,t!==n));
 const btns=[...$("custTabs").querySelectorAll("button")];btns.forEach(x=>x.classList.remove("active"));
 const names=[...btns].map(x=>x.textContent);
-const target=b||btns[names.indexOf({home:"🏠 Nyumbani",products:"Bidhaa",history:"Historia",payments:"Malipo",return:"Return",settings:"Settings"}[n])];
+const target=b||btns[names.indexOf({home:"Nyumbani",products:"Bidhaa",history:"Historia",payments:"Malipo",return:"Return",settings:"Settings"}[n])];
 if(target)target.classList.add("active")}
 const inPeriod=(t,p)=>{const a=new Date(t),b=new Date();return p==="day"?a.toDateString()===b.toDateString():a.getMonth()===b.getMonth()&&a.getFullYear()===b.getFullYear()};
 function shareShop(){open("https://wa.me/?text="+encodeURIComponent("Karibu "+profile.businessName+": "+location.origin+location.pathname+"?shop="+uid))}
@@ -719,7 +719,7 @@ $("receiptBox").innerHTML=`<div class=modal><div class=receipt><b>Omba punguzo</
 ${X(x.name)}
 Bei ya sasa: <b>${M(x.sellPrice)}</b>
 <label>Chagua punguzo unaloomba, kikomo 5%</label>
-<select id=discPercent>${[1,2,3,4,5].map(n=>`<option value=${n}>${n}% - ${M(Math.round(x.sellPrice*(100-n)/100))}`).join("")}</select>
+<select id=discPercent>${[1,2,3,4,5].map(n=>`<option value=${n}>${n}% - ${M(Math.round(x.sellPrice*(100-n)/100))}</option>`).join("")}</select>
 <label>Sababu ya kuomba punguzo</label>
 <textarea id=discReason placeholder="Andika sababu"></textarea>
 <button onclick="submitDiscount('${pid}')">Tuma ombi</button>
@@ -783,7 +783,7 @@ $("shopName").textContent=shop.businessName;$("shopInfo").textContent=(shop.addr
 const c=getCust(),logged=c&&LS.crmbOut!=="1";
 tog("chatShop",!logged||!shop.phone);
 if(shop.phone)$("chatShop").onclick=()=>open("https://wa.me/255"+shop.phone.replace(/^0/,""));
-const ct=logged?[["🏠 Nyumbani","home"],["Bidhaa","products"],["Historia","history"],["Malipo","payments"],["Return","return"],["Settings","settings"]]:[["🏠 Nyumbani","home"],["Bidhaa","products"]];
+const ct=logged?[["Nyumbani","home"],["Bidhaa","products"],["Historia","history"],["Malipo","payments"],["Return","return"],["Settings","settings"]]:[["Nyumbani","home"],["Bidhaa","products"]];
 $("custTabs").innerHTML=ct.map((t,i)=>`<button class="${i?'':'active'}" onclick="custTab('${t[1]}',this)">${t[0]}</button>`).join("");
 if(!logged)["history","payments","return","settings"].forEach(t=>hide("cust-"+t));
 tog("custAuthTabs",!!logged);tog("custLoginBox",!!logged);hide("custBox");
@@ -849,22 +849,22 @@ if(shopParam())return;
 const isAdmin=auth.currentUser&&auth.currentUser.email.toLowerCase()===ADMIN;
 if(isAdmin){
 const approved=PAY.filter(p=>p.status==="approved");
-$("adminStats").innerHTML=[["Wafanyabiashara",U.length],["Wafanyakazi",counts.w],
-["Wateja waliojisajili",counts.c],["Jumla ya mapato",M(sum(approved,p=>p.amount))]]
+$("adminStats").innerHTML=[["🏪 Wafanyabiashara",U.length],["👷 Wafanyakazi",counts.w],
+["👥 Wateja waliojisajili",counts.c],["💰 Jumla ya mapato",M(sum(approved,p=>p.amount))]]
 .map(x=>`<div class=t>${x[0]}<br><b>${x[1]}</b></div>`).join("");
 $("adminUsers").innerHTML=U.map(u=>`<div class=i onclick="viewMerchant('${u.id}')"><span>${u.ownerPhoto?`<img src="${u.ownerPhoto}">`:""} <b>${X(u.businessName)}</b><br>${X(u.ownerName)} | ${X(u.phone)}<br><span class=s>${dt(u.createdAt)}</span></span><span><button class="b alt" onclick="event.stopPropagation();toggleSuspend('${u.id}',${!u.suspended})">${u.suspended?"Fungua":"Funga"}</button></span></div>`).join("")||"Hakuna";
 $("adminCustomers").innerHTML=AC.map((c,i)=>`<div class=i onclick="viewCustomer(${i})"><span>${c.photo?`<img src="${c.photo}">`:""} <b>${X(c.name)}</b><br>${X(c.phone)} | ${X(c.shopName)}<br><span class=s>${dt(c.createdAt)}</span></span></div>`).join("")||"Hakuna mteja";
 $("adminPayments").innerHTML=PAY.map(p=>`<div class=i><span><b>${X(p.businessName)}</b><br>${X(p.payerName)} | ${M(p.amount)} | ${X(p.method)} | ${X(p.txnId)}<br>${p.status}<br><span class=s>${dt(p.createdAt)}</span></span>${p.status==="pending"?`<span><button class=b onclick="approvePay('${p.id}')">Thibitisha</button> <button class="b danger" onclick="rejectPay('${p.id}')">Kataa</button></span>`:""}</div>`).join("")||"Hakuna";
 const inc=approved.filter(p=>!$("incomeDate").value||DS(p.approvedAt||p.createdAt)===$("incomeDate").value);
-$("incomeStats").innerHTML=`<div class=t>Mapato<br><b>${M(sum(inc,p=>p.amount))}</b></div><div class=t>Malipo<br><b>${inc.length}</b></div>`;
+$("incomeStats").innerHTML=`<div class=t>💰 Mapato<br><b>${M(sum(inc,p=>p.amount))}</b></div><div class=t>🧾 Malipo<br><b>${inc.length}</b></div>`;
 $("incomeList").innerHTML=inc.map(p=>`<div class=i><span><b>${X(p.businessName)}</b><br>${M(p.amount)} | ${X(p.txnId)}<br><span class=s>${dt(p.approvedAt||p.createdAt)}</span></span></div>`).join("")||"Hakuna mapato";
 $("adminHelp").innerHTML=H.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(h=>`<div class=i><span><b>${X(h.businessName||h.email)}</b><br>${X(h.text)}${h.photo?`<br><img src="${h.photo}" onclick="zoom(this.src)">`:""}${h.reply?"<br><b>Jibu:</b> "+X(h.reply):""}<br><span class=s>${dt(h.createdAt)}</span></span><button class=b onclick="replyHelp('${h.id}')">Jibu</button></div>`).join("")||"Hakuna";
 const m=$("adminMonth").value,mp=approved.filter(p=>DS(p.approvedAt||p.createdAt).startsWith(m));
-$("adminReport").innerHTML=[["Mapato ya mwezi",M(sum(mp,p=>p.amount))],["Malipo ya mwezi",mp.length],
-["Wafanyabiashara",U.length],["Wateja",counts.c],["Wafanyakazi",counts.w],["Mapato yote",M(sum(approved,p=>p.amount))]]
+$("adminReport").innerHTML=[["💰 Mapato ya mwezi",M(sum(mp,p=>p.amount))],["🧾 Malipo ya mwezi",mp.length],
+["🏪 Wafanyabiashara",U.length],["👥 Wateja",counts.c],["👷 Wafanyakazi",counts.w],["🏆 Mapato yote",M(sum(approved,p=>p.amount))]]
 .map(x=>`<div class=t>${x[0]}<br><b>${x[1]}</b></div>`).join("");
-$("adminChart").innerHTML=barChart([["Mapato mwezi",sum(mp,p=>p.amount),M(sum(mp,p=>p.amount))],
-["Mapato yote",sum(approved,p=>p.amount),M(sum(approved,p=>p.amount))]]);
+$("adminChart").innerHTML=barChart([["💰 Mapato mwezi",sum(mp,p=>p.amount),M(sum(mp,p=>p.amount))],
+["🏆 Mapato yote",sum(approved,p=>p.amount),M(sum(approved,p=>p.amount))]]);
 if(document.activeElement.id!=="setFee"){$("setFee").value=settings.fee;$("setName").value=settings.name;
 $("setAirtel").value=settings.airtel;$("setMixx").value=settings.mixx;$("setMpesa").value=settings.mpesa;$("setHalo").value=settings.halo}
 const n=[];
@@ -891,13 +891,13 @@ $("shopQr").src="https://api.qrserver.com/v1/create-qr-code/?size=170x170&data="
 const dayS=S.filter(s=>inPeriod(s.createdAt,"day"));
 const dayE=E.filter(e=>inPeriod(e.createdAt,"day"));
 const faidaLeo=sum(dayS,s=>s.total)-sum(dayS,s=>s.cost||0)-sum(dayE,e=>e.amount);
-$("dashStats").innerHTML=[["Mauzo ya leo",M(sum(dayS,s=>s.total))],
-["Matumizi ya leo",M(sum(dayE,e=>e.amount))],
-["Faida ya leo",M(faidaLeo)],["Stock",sum(P,p=>p.qty)+" bidhaa"]]
+$("dashStats").innerHTML=[["💰 Mauzo ya leo",M(sum(dayS,s=>s.total))],
+["💸 Matumizi ya leo",M(sum(dayE,e=>e.amount))],
+["📈 Faida ya leo",M(faidaLeo)],["📦 Stock",sum(P,p=>p.qty)+" bidhaa"]]
 .map(x=>`<div class=t>${x[0]}<br><b>${x[1]}</b></div>`).join("");
 const low=P.filter(p=>p.qty<=p.alertLevel);
-$("smartStock").innerHTML=(low.length?"":`<p class=ok>Inaendelea vizuri</p>`)+
-P.map(p=>`<div class=i><span>${X(p.name)}<br><span class=s>Imebaki ${p.qty} | Zilizouzwa ${sum(S.filter(s=>s.productId===p.id),s=>s.qty||1)}</span></span>${p.qty<=p.alertLevel?"<span class=warn>Stock imepungua</span>":""}</div>`).join("");
+$("smartStock").innerHTML=(low.length?"":`<p class=ok>✅ Inaendelea vizuri</p>`)+
+P.map(p=>`<div class=i><span>📦 ${X(p.name)}<br><span class=s>Imebaki ${p.qty} | Zilizouzwa ${sum(S.filter(s=>s.productId===p.id),s=>s.qty||1)}</span></span>${p.qty<=p.alertLevel?"<span class=warn>⚠️ Stock imepungua</span>":""}</div>`).join("");
 const saleHtml=s=>`<div class=i><span><b>${X(s.productName)}</b> x${s.qty||1}<br>${X(s.customer)} | ${M(s.total)} | Imelipwa ${M(s.paid==null?s.total:s.paid)}${s.total-(s.paid==null?s.total:s.paid)>0?" | <span class=warn>Deni "+M(s.total-s.paid)+"</span>":""}<br><span class=s>${dt(s.createdAt)}</span></span><span><button class="b alt" onclick='showReceipt(${JSON.stringify(s).replace(/'/g,"&#39;")},profile)'>Risiti</button> <button class="b danger" onclick="deleteSale('${s.id}')">Futa</button></span></div>`;
 $("recentSales").innerHTML=S.slice(0,5).map(saleHtml).join("")||"Hakuna mauzo";
 $("salesList").innerHTML=S.map(saleHtml).join("")||"Hakuna mauzo";
@@ -918,24 +918,24 @@ const ad=$("attDate").value,attOf=w=>ATT.find(a=>a.workerId===w.id&&a.date===ad)
 const attList=W.filter(w=>{const a=attOf(w),st=a?a.status:"";
 return attFilter==="all"||(attFilter==="present"&&(st==="present"||st==="out"))||st===attFilter});
 const waliokuja=W.filter(w=>["present","out"].includes((attOf(w)||{}).status)).length;
-$("attStats").innerHTML=[["Tarehe",ad],["Wafanyakazi wote",W.length],
-["Waliokuja",waliokuja],
-["Wasiokuja",W.filter(w=>(attOf(w)||{}).status==="absent").length],
-["Wenye ruhusa",W.filter(w=>(attOf(w)||{}).status==="leave").length],
-["Asilimia waliokuja",(W.length?Math.round(waliokuja/W.length*100):0)+"%"]]
+$("attStats").innerHTML=[["📅 Tarehe",ad],["👥 Wafanyakazi wote",W.length],
+["✅ Waliokuja",waliokuja],
+["❌ Wasiokuja",W.filter(w=>(attOf(w)||{}).status==="absent").length],
+["📝 Wenye ruhusa",W.filter(w=>(attOf(w)||{}).status==="leave").length],
+["📊 Asilimia waliokuja",(W.length?Math.round(waliokuja/W.length*100):0)+"%"]]
 .map(x=>`<div class=t>${x[0]}<br><b>${x[1]}</b></div>`).join("");
 QA("#attTabs button").forEach((b,i)=>
 b.classList.toggle("active",["all","present","absent","leave"][i]===attFilter));
 $("attendanceList").innerHTML=attList.map(w=>{const a=attOf(w),st=a?a.status:"";
 let btns="";
 if(ad===TS()){
-if(!st)btns=`<button class=b onclick="setAttendance('${w.id}','present')">Ameingia</button>
-<button class="b alt" onclick="setAttendance('${w.id}','absent')">Hajaja</button>
-<button class="b alt" onclick="setAttendance('${w.id}','leave')">Ruhusa</button>`;
-else if(st==="present")btns=`<button class=b onclick="setAttendance('${w.id}','out')">Ametoka</button>`;
+if(!st)btns=`<button class=b onclick="setAttendance('${w.id}','present')">🟢 Ameingia</button>
+<button class="b alt" onclick="setAttendance('${w.id}','absent')">❌ Hajaja</button>
+<button class="b alt" onclick="setAttendance('${w.id}','leave')">📝 Ruhusa</button>`;
+else if(st==="present")btns=`<button class=b onclick="setAttendance('${w.id}','out')">🔴 Ametoka</button>`;
 }
-const label={present:"Ameingia "+((a&&a.timeIn)||""),out:"Ameingia "+((a&&a.timeIn)||"")+" | Ametoka "+((a&&a.timeOut)||""),
-absent:"Hajaja",leave:"Ruhusa"}[st]||"Bado hajarekodiwa";
+const label={present:"🟢 Ameingia "+((a&&a.timeIn)||""),out:"🟢 Ameingia "+((a&&a.timeIn)||"")+" | 🔴 Ametoka "+((a&&a.timeOut)||""),
+absent:"❌ Hajaja",leave:"📝 Ruhusa"}[st]||"⏳ Bado hajarekodiwa";
 return `<div class=i><span>${w.photo?`<img src="${w.photo}" onclick="zoom(this.src)">`:""} <b>${X(w.name)}</b><br>${X(w.role)}<br>${label}<br><span class=s>${dt(a&&a.createdAt)}</span></span><span>${btns}</span></div>`}).join("")||"Hakuna mfanyakazi";
 const rm=$("reportMonth").value;
 const rS=S.filter(s=>DS(s.createdAt).startsWith(rm));
@@ -951,22 +951,22 @@ const stockIn=sum(P,p=>(p.initialQty||p.qty)*p.buyPrice);
 const newCust=CUST.filter(c=>c.createdAt&&DS(c.createdAt).startsWith(rm)).length;
 const netSales=rGross-retIn,netCost=rCost-retInCost;
 const grossProfit=netSales-netCost,netProfit=grossProfit-rExp;
-$("reportBox").innerHTML=[["Stock In",M(stockIn)],
-["Return Inward",M(retIn)],["Return Outward",M(retOut)],
-["Total Sales",M(rGross)],["Mauzo halisi baada ya Return",M(netSales)],
-["COGS",M(netCost)],["Faida ghafi",M(grossProfit)],
-["Total Expenses",M(rExp)],
-["Madeni yaliyosamehewa","-"+M(forgiven)],
-["Faida halisi / Total Profit",M(netProfit)],
-["Wateja wapya",newCust],["Stock iliyobaki",sum(P,p=>p.qty)+" bidhaa"]]
+$("reportBox").innerHTML=[["📥 Stock In",M(stockIn)],
+["↩️ Return Inward",M(retIn)],["↪️ Return Outward",M(retOut)],
+["💰 Total Sales",M(rGross)],["🧾 Mauzo halisi baada ya Return",M(netSales)],
+["🏷️ COGS",M(netCost)],["📈 Faida ghafi",M(grossProfit)],
+["💸 Total Expenses",M(rExp)],
+["🤝 Madeni yaliyosamehewa","-"+M(forgiven)],
+["🏆 Faida halisi / Total Profit",M(netProfit)],
+["👥 Wateja wapya",newCust],["📦 Stock iliyobaki",sum(P,p=>p.qty)+" bidhaa"]]
 .map(x=>`<div class=t>${x[0]}<br><b>${x[1]}</b></div>`).join("");
-$("reportChart").innerHTML=barChart([["Mauzo halisi",netSales,M(netSales)],
-["Faida ghafi",grossProfit,M(grossProfit)],["Matumizi",rExp,M(rExp)],
-["Faida halisi",netProfit,M(netProfit)]]);
-$("reportCustomers").innerHTML=rS.map(s=>`<div class=i><span><b>${X(s.customer)}</b><br>${X(s.productName)} | ${M(s.total)}${s.txnId?" | "+X(s.txnId):""}<br><span class=s>${dt(s.createdAt)}</span></span><span>${callBtns(s.phone)}</span></div>`).join("")||"Hakuna";
+$("reportChart").innerHTML=barChart([["🧾 Mauzo halisi",netSales,M(netSales)],
+["📈 Faida ghafi",grossProfit,M(grossProfit)],["💸 Matumizi",rExp,M(rExp)],
+["🏆 Faida halisi",netProfit,M(netProfit)]]);
+$("reportCustomers").innerHTML=rS.map(s=>`<div class=i><span>👤 <b>${X(s.customer)}</b><br>${X(s.productName)} | ${M(s.total)}${s.txnId?" | "+X(s.txnId):""}<br><span class=s>${dt(s.createdAt)}</span></span><span>${callBtns(s.phone)}</span></div>`).join("")||"Hakuna";
 const best={};rS.forEach(s=>best[s.productName]=(best[s.productName]||0)+(s.qty||1));
 $("bestList").innerHTML=Object.entries(best).sort((a,b)=>b[1]-a[1])
-.map(x=>`<div class=i><span><b>${X(x[0])}</b></span><b>${x[1]}</b></div>`).join("")||"Hakuna";
+.map(x=>`<div class=i><span>🏆 <b>${X(x[0])}</b></span><b>${x[1]}</b></div>`).join("")||"Hakuna";
 $("myInfo").innerHTML=`${profile.ownerPhoto?`<img class=passport src="${profile.ownerPhoto}" onclick="zoom(this.src)">`:""}
 <p><b>${X(profile.businessName)}</b><br>${X(profile.ownerName)}<br>${X(profile.email)}<br>
 ${X(profile.phone)}<br>${X(profile.address)}<br>NIDA ${X(profile.nida||"-")} | TIN ${X(profile.tin||"-")}</p>`;
