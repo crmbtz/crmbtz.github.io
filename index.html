@@ -174,7 +174,10 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <button onclick="addSale()">Hifadhi mauzo</button></div>
 <div class=card><h3>Historia ya mauzo</h3><div id=salesList></div></div></div>
 <div id=tab-expenses class=hidden><div class=card><h3>Ongeza matumizi</h3>
-<select id=eCat></select><input id=eAmount type=number placeholder=Kiasi>
+<select id=eCat onchange="expenseCatChange()"></select>
+<select id=eWorker class=hidden onchange="expenseWorkerChange()"></select>
+<p class=s id=eSalaryInfo></p>
+<input id=eAmount type=number placeholder=Kiasi>
 <input id=ePayee class=cap placeholder="MAJINA MATATU YA ALIYELIPWA">
 <input id=ePayeePhone maxlength=10 oninput="onlyPhone(this)" placeholder="Simu yake">
 <button onclick="addExpense()">Hifadhi</button></div>
@@ -505,7 +508,34 @@ const b=db.batch();
 b.update(UC("orders").doc(id),{status:"rejected"});
 if(o.discountId)b.update(UC("discountRequests").doc(o.discountId),{status:"approved"});
 b.set(UC("customers").doc(o.phone),{lastTxn:o.txnId,lastOrderStatus:"rejected",receipt:""},{merge:true});await b.commit()}
-async function addExpense(){if(!+$("eAmount").value||+$("eAmount").value<=0)return al("Kosa: Kiasi cha matumizi si sahihi."+F+"andika namba zaidi ya sifuri, mfano 50000");
+const salaryDue=w=>Math.max((w.createdAt||0)+30*864e5,(w.lastSalaryAt||0)+30*864e5);
+function expenseCatChange(){const sal=$("eCat").value==="Mshahara";
+tog("eWorker",!sal);tog("ePayee",sal);
+$("eAmount").readOnly=sal;$("ePayeePhone").readOnly=sal;
+if(sal)expenseWorkerChange();else{$("eSalaryInfo").textContent="";
+$("eAmount").value="";$("ePayee").value="";$("ePayeePhone").value=""}}
+function expenseWorkerChange(){const w=W.find(x=>x.id===$("eWorker").value);
+if(!w){$("eAmount").value="";$("ePayeePhone").value="";
+$("eSalaryInfo").textContent=W.length?"Chagua mfanyakazi":"Huna mfanyakazi aliyesajiliwa, msajili kwanza Watu";return}
+$("eAmount").value=w.salary;$("ePayeePhone").value=w.phone||"";
+const due=salaryDue(w);
+$("eSalaryInfo").textContent=Date.now()>=due
+?"Mshahara "+M(w.salary)+" | Anaruhusiwa kulipwa sasa"
+:"Mshahara "+M(w.salary)+" | Ataruhusiwa kulipwa "+new Date(due).toLocaleDateString()}
+async function addExpense(){
+if($("eCat").value==="Mshahara"){
+const w=W.find(x=>x.id===$("eWorker").value);
+if(!w)return al("Kosa: Mfanyakazi hajachaguliwa."+F+"chagua jina lake kwenye orodha ya wafanyakazi");
+const due=salaryDue(w);
+if(Date.now()<due)return al("Imekataliwa: "+w.name+" bado haruhusiwi kulipwa mshahara.\nMshahara hulipwa mara moja baada ya siku 30 tangu kusajiliwa, kisha kila baada ya siku 30.\nAtaruhusiwa kulipwa "+new Date(due).toLocaleDateString());
+if(!cf("Thibitisha kumlipa "+w.name+" mshahara "+M(w.salary)+"?"))return;
+const b=db.batch(),now=Date.now();
+b.set(UC("expenses").doc(),{title:"Mshahara",category:"Mshahara",amount:w.salary,
+payee:CAP(w.name),payeePhone:w.phone||"",workerId:w.id,createdAt:now});
+b.update(UC("workers").doc(w.id),{lastSalaryAt:now});
+await b.commit();expenseWorkerChange();
+return al("Mshahara umelipwa. Malipo yanayofuata baada ya siku 30.")}
+if(!+$("eAmount").value||+$("eAmount").value<=0)return al("Kosa: Kiasi cha matumizi si sahihi."+F+"andika namba zaidi ya sifuri, mfano 50000");
 const er=eName($("ePayee").value,"Majina ya aliyelipwa")||ePhone($("ePayeePhone").value);if(er)return al(er);
 await UC("expenses").add({title:$("eCat").value,category:$("eCat").value,
 amount:+$("eAmount").value,payee:CAP($("ePayee").value),payeePhone:$("ePayeePhone").value,createdAt:Date.now()});
@@ -898,14 +928,18 @@ $("dashStats").innerHTML=[["💰 Mauzo ya leo",M(sum(dayS,s=>s.total))],
 const low=P.filter(p=>p.qty<=p.alertLevel);
 $("smartStock").innerHTML=(low.length?"":`<p class=ok>✅ Inaendelea vizuri</p>`)+
 P.map(p=>`<div class=i><span>📦 ${X(p.name)}<br><span class=s>Imebaki ${p.qty} | Zilizouzwa ${sum(S.filter(s=>s.productId===p.id),s=>s.qty||1)}</span></span>${p.qty<=p.alertLevel?"<span class=warn>⚠️ Stock imepungua</span>":""}</div>`).join("");
-const saleHtml=s=>`<div class=i><span><b>${X(s.productName)}</b> x${s.qty||1}<br>${X(s.customer)} | ${M(s.total)} | Imelipwa ${M(s.paid==null?s.total:s.paid)}${s.total-(s.paid==null?s.total:s.paid)>0?" | <span class=warn>Deni "+M(s.total-s.paid)+"</span>":""}<br><span class=s>${dt(s.createdAt)}</span></span><span><button class="b alt" onclick='showReceipt(${JSON.stringify(s).replace(/'/g,"&#39;")},profile)'>Risiti</button> <button class="b danger" onclick="deleteSale('${s.id}')">Futa</button></span></div>`;
-$("recentSales").innerHTML=S.slice(0,5).map(saleHtml).join("")||"Hakuna mauzo";
-$("salesList").innerHTML=S.map(saleHtml).join("")||"Hakuna mauzo";
+const saleHtml=(s,receipt)=>`<div class=i><span><b>${X(s.productName)}</b> x${s.qty||1}<br>${X(s.customer)} | ${M(s.total)} | Imelipwa ${M(s.paid==null?s.total:s.paid)}${s.total-(s.paid==null?s.total:s.paid)>0?" | <span class=warn>Deni "+M(s.total-s.paid)+"</span>":""}<br><span class=s>${dt(s.createdAt)}</span></span><span>${receipt?`<button class="b alt" onclick='showReceipt(${JSON.stringify(s).replace(/'/g,"&#39;")},profile)'>Risiti</button> `:""}<button class="b danger" onclick="deleteSale('${s.id}')">Futa</button></span></div>`;
+$("recentSales").innerHTML=S.slice(0,5).map(s=>saleHtml(s,false)).join("")||"Hakuna mauzo";
+$("salesList").innerHTML=S.map(s=>saleHtml(s,true)).join("")||"Hakuna mauzo";
 const q=($("searchP").value||"").toLowerCase();
 $("productList").innerHTML=P.filter(p=>p.name.toLowerCase().includes(q)).map(p=>`<div class=i><span>${p.photo?`<img src="${p.photo}" onclick="zoom(this.src)">`:""} <b>${X(p.name)}</b> ${X(p.stockId||"")}<br>${X(p.description||"")}<br>Stock ${p.qty} | Nunua ${M(p.buyPrice)} | Uza ${M(p.sellPrice)}${B(p.name+" "+(p.description||""))?"<br><span class=warn>Bidhaa hii imekatazwa, haionekani dukani</span>":""}<br><span class=s>${dt(p.createdAt)}</span></span><span><button class="b alt" onclick="editProduct('${p.id}')">Badilisha</button> <button class="b danger" onclick="del('products','${p.id}')">Futa</button></span></div>`).join("")||"Hakuna bidhaa";
 const opts=P.map(p=>`<option value=${p.id}>${X(p.name)} - ${M(p.sellPrice)} (stock ${p.qty})</option>`).join("");
 if(document.activeElement.id!=="saleProduct")$("saleProduct").innerHTML=opts;
 if(document.activeElement.id!=="retProduct")$("retProduct").innerHTML=opts;
+const eSel=$("eWorker").value;
+$("eWorker").innerHTML=`<option value="">Chagua mfanyakazi</option>`+W.map(w=>`<option value=${w.id}>${X(w.name)} - ${X(w.role)} - ${M(w.salary)}</option>`).join("");
+if(W.some(w=>w.id===eSel))$("eWorker").value=eSel;
+if($("eCat").value==="Mshahara")expenseWorkerChange();
 $("custReturnList").innerHTML=CR.map(r=>`<div class=i><span><b>${X(r.productName)}</b> x${r.qty}<br>${X(r.customer)} | ${X(r.phone)}<br>${X(r.reason||"")}<br>${r.status}<br><span class=s>${dt(r.createdAt)}</span></span>${r.status==="pending"?`<span><button class=b onclick="approveCustReturn('${r.id}')">Kubali</button> <button class="b danger" onclick="rejectCustReturn('${r.id}')">Kataa</button></span>`:""}</div>`).join("")||"Hakuna";
 $("returnList").innerHTML=R.map(r=>`<div class=i><span><b>${r.type==="inward"?"Return Inward":"Return Outward"}</b> ${X(r.productName)} x${r.qty}<br>${X(r.person)} | ${X(r.reason||"")}<br><span class=s>${dt(r.createdAt)}</span></span></div>`).join("")||"Hakuna return";
 $("orderList").innerHTML=O.map(o=>`<div class=i><span><b>${X(o.productName)}</b><br>${X(o.customer)} | ${X(o.phone)}${o.payerName?"<br>Aliyelipa: "+X(o.payerName):""}<br>${M(o.price)} | ${X(o.method)} | ${X(o.txnId)}${o.tin?"<br>TIN "+X(o.tin):""}<br>${o.status}<br><span class=s>${dt(o.createdAt)}</span></span>${o.status==="pending"?`<span><button class=b onclick="verifyOrder('${o.id}')">Thibitisha</button> <button class="b danger" onclick="rejectOrder('${o.id}')">Kataa</button></span>`:""}</div>`).join("")||"Hakuna oda";
