@@ -36,6 +36,9 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 .barTrack{background:#e8eef2;border-radius:20px;height:22px;overflow:hidden}
 .barFill{background:linear-gradient(90deg,var(--c),#12a150);height:100%;border-radius:20px;min-width:2px}
 .highlight{outline:3px solid var(--c);background:#e6f4ee;border-radius:12px}
+.selPhotos{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.selPhotos div{flex:0 0 auto;text-align:center}
+.selPhotos img{width:110px;height:110px;object-fit:cover;border-radius:12px;display:block}
 </style></head><body>
 <header><h1>CRMB</h1><p>Comprehensive Retail Management for Businesses</p><p><i>Control, Run &amp; Manage Business</i></p></header>
 <button id=bell onclick="toggleNotif()">🔔 <span id=notifCount>0</span></button>
@@ -147,7 +150,10 @@ nav button.active,.tabs button.active{background:var(--c);color:#fff}
 <div id=tab-products class=hidden><div class=card><h3>Ongeza bidhaa</h3>
 <input type=hidden id=editId><input id=pName class=cap placeholder="JINA LA BIDHAA">
 <textarea id=pDesc placeholder="Maelezo ya bidhaa"></textarea>
-<label>Picha za bidhaa (1 hadi 20)</label><input id=pPhoto type=file accept=image/* multiple>
+<label>Picha za bidhaa (1 hadi 15)</label>
+<input id=pPhoto type=file accept=image/* multiple onchange="addPhotos(this)">
+<p class=s id=photoCount>Picha ulizochagua: 0 / 15</p>
+<div class=selPhotos id=photoPreview></div>
 <input id=pSupplier class=cap placeholder="UMENUNUA KWA NANI? MAJINA MATATU">
 <input id=pSupplierPhone maxlength=10 oninput="onlyPhone(this)" placeholder="Simu yake">
 <label><input type=checkbox id=pReg style=width:auto> Inahitaji usajili (gari/pikipiki/bajaji)</label>
@@ -238,7 +244,7 @@ const auth=firebase.auth(),db=firebase.firestore(),ADMIN="crmbadmin@gmail.com";
 const DC=c=>db.collection(c),DU=id=>DC("users").doc(id),UC=c=>DU(uid).collection(c),SC=c=>DU(shopId).collection(c);
 const LS=localStorage,al=alert,cf=confirm,pr=prompt,F="\nFormat sahihi: ",QA=s=>document.querySelectorAll(s);
 const hide=id=>$(id).classList.add("hidden"),show=id=>$(id).classList.remove("hidden"),tog=(id,v)=>$(id).classList.toggle("hidden",v);
-let uid=null,profile={},P=[],S=[],E=[],D=[],W=[],O=[],R=[],CR=[],DR=[],CUST=[],PAY=[],H=[],U=[],AC=[],AW=[],ATT=[],un=[],shop={},shopId=null,counts={w:0,c:0},attFilter="all",notifs=[],swReg=null;
+let uid=null,profile={},P=[],S=[],E=[],D=[],W=[],O=[],R=[],CR=[],DR=[],CUST=[],PAY=[],H=[],U=[],AC=[],AW=[],ATT=[],un=[],shop={},shopId=null,counts={w:0,c:0},attFilter="all",notifs=[],swReg=null,selPhotos=[];
 let settings={fee:1000,name:"HALFANI HAMISI HAMADI",airtel:"65877090",mixx:"44468640",mpesa:"35642334",halo:"251171360"};
 const BANKS="CRDB,NMB,NBC,Stanbic,Absa,Equity,KCB,DTB,Exim,NCBA,Access,Amana,Azania,DCB,Ecobank,GTBank,PBZ,UBA".split(",");
 const TABS=[["dashboard","Nyumbani"],["products","Stock"],["orders","Oda"],["discounts","Punguzo"],["sales","Mauzo"],["expenses","Matumizi"],["debts","Madeni"],["people","Watu"],["attendance","Mahudhurio"],["reports","Ripoti"],["payment","Ada"],["settings","Settings"],["help","Help Center"]];
@@ -279,7 +285,7 @@ function onlyPhone(i){i.value=i.value.replace(/\D/g,"").slice(0,10)}
 function fmt(i,ps){let d=i.value.replace(/\D/g,""),o=[],p=0;ps.forEach(n=>{o.push(d.slice(p,p+n));p+=n});i.value=o.filter(Boolean).join("-")}
 function togglePw(id,b){const i=$(id);i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"👁":"🙈"}
 function zoom(s){if(s)$("receiptBox").innerHTML=`<div class=modal onclick="if(event.target===this)this.remove()"><div class=receipt><img src="${s}" style=width:100%><button class=alt onclick="receiptBox.innerHTML=''">Funga</button></div></div>`}
-const BANNED="pombe,bia,mvinyo,wine,whisky,whiskey,vodka,gin,brandy,konyagi,alcohol,beer,sigara,tumbaku,bangi,mirungi,shisha,madawa ya kulevya,cocaine,heroin,nguruwe,pork,nyama ya mbwa,nyama ya paka,damu,condom,kondom,kondomu,dawa za nywele,kope za bandia,rasta,rosheni,rangi za kucha,nail polish,weave,wig,bleaching,ngono,mapenzi,kufanyia mapenzi,kufanya mapenzi,sex,sex toy,dildo,vibrator,porn,ponografia,uchi,kamari,betting,sanamu,hirizi,uganga,uchawi,bidhaa feki,bidhaa zilizoibwa,silaha haramu,kutoa mimba,kutokea mimba,toa mimba,tokea mimba,inatoa mimba,haribu mimba,kuharibu mimba,utoaji mimba,abortion,misoprostol,mifepristone,cytotec,postinor,p2,vidonge vya uzazi,dawa za uzazi,sindano ya uzazi,kipandikizi cha uzazi,kitanzi,uzazi wa mpango,riba".split(",");
+const BANNED="pombe,bia,mvinyo,wine,whisky,whiskey,vodka,gin,brandy,konyagi,alcohol,beer,sigara,tumbaku,bangi,mirungi,shisha,madawa ya kulevya,dawa ya kulevya,cocaine,heroin,nguruwe,pork,nyama ya mbwa,nyama ya paka,damu,condom,kondom,kondomu,dawa za nywele,dawa ya nywele,mafuta ya nywele,kope za bandia,kope bandia,rasta,rosheni,rangi za kucha,rangi ya kucha,nail polish,weave,wig,bleaching,ngono,mapenzi,kufanyia mapenzi,kufanya mapenzi,sex,sex toy,dildo,vibrator,porn,ponografia,uchi,uume,matiti,matako,hips,kurefusha uume,kuongeza uume,kuongeza matiti,kuongeza matako,kuongeza hips,nguvu za kiume,nguvu ya kiume,dawa za nguvu za kiume,dawa ya nguvu za kiume,dawa za nguvu,dawa ya nguvu,mkongo,viagra,cialis,levitra,sildenafil,tadalafil,massage,masaji,kamari,betting,sanamu,hirizi,uganga,uchawi,bidhaa feki,bidhaa zilizoibwa,bidhaa iliyoibwa,silaha haramu,kutoa mimba,kutokea mimba,toa mimba,tokea mimba,inatoa mimba,haribu mimba,kuharibu mimba,utoaji mimba,abortion,misoprostol,mifepristone,cytotec,postinor,p2,vidonge vya uzazi,kidonge cha uzazi,dawa za uzazi,dawa ya uzazi,sindano ya uzazi,kipandikizi cha uzazi,kitanzi,uzazi wa mpango,riba".split(",");
 const normTxt=t=>(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const B=t=>{const x=" "+normTxt(t)+" ",compact=normTxt(t).replace(/ /g,"");
 return BANNED.find(w=>{const n=normTxt(w);return x.includes(" "+n+" ")||compact.includes(n.replace(/ /g,""))})};
@@ -338,6 +344,15 @@ c.width=img.width*r;c.height=img.height*r;c.getContext("2d").drawImage(img,0,0,c
 res(c.toDataURL("image/jpeg",small?.7:.6))};img.src=URL.createObjectURL(f)})}
 const PD=(i,p)=>i.files[0]?PF(i.files[0],p):Promise.resolve("");
 async function preview(i,id){const d=await PD(i,true);if(d){$(id).src=d;show(id)}}
+function renderSelPhotos(){
+$("photoCount").textContent="Picha ulizochagua: "+selPhotos.length+" / 15"+
+(selPhotos.length>15?" - Zimezidi, futa "+(selPhotos.length-15)+" usizozitaka":"");
+$("photoCount").className=selPhotos.length>15?"warn":"s";
+$("photoPreview").innerHTML=selPhotos.map((s,i)=>`<div><img src="${s}" onclick="zoom(this.src)"><button class="b danger" onclick="removePhoto(${i})">Futa</button></div>`).join("")}
+async function addPhotos(i){for(const f of[...i.files])selPhotos.push(await PF(f,false,true));
+i.value="";renderSelPhotos();
+if(selPhotos.length>15)al("Picha zimezidi 15. Umechagua "+selPhotos.length+".\nPicha zako zote zinaonekana chini, bonyeza Futa kwenye usizozitaka mpaka zibaki 15.")}
+function removePhoto(i){selPhotos.splice(i,1);renderSelPhotos()}
 function barChart(rows){const max=Math.max(1,...rows.map(r=>Math.abs(r[1])));
 return rows.map(r=>`<div class=barRow><div class=barLabel><span>${r[0]}</span><span>${r[2]}</span></div><div class=barTrack><div class=barFill style=width:${Math.round(Math.abs(r[1])/max*100)}%></div></div></div>`).join("")}
 function printReport(title,html){const w=open("","_blank");
@@ -399,27 +414,28 @@ if($("pBuy").value===""||buy<=0)return al("Kosa: Bei ya kununua si sahihi."+F+"a
 if($("pSell").value===""||sell<=0)return al("Kosa: Bei ya kuuza si sahihi."+F+"andika namba zaidi ya sifuri, mfano 2800000");
 if(qty===""||+qty<=0)return al("Kosa: Idadi ya bidhaa si sahihi."+F+"andika namba zaidi ya sifuri, mfano 50");
 if(alertLevel===""||+alertLevel<0)return al("Kosa: Arifa ya stock haijajazwa."+F+"andika idadi ambayo stock ikifika upate arifa, mfano 5");
-if(!$("editId").value&&!$("pPhoto").files[0])return al("Kosa: Picha ya bidhaa haijawekwa."+F+"bonyeza Picha za bidhaa, chagua picha 1 hadi 20 za bidhaa");
-if($("pPhoto").files.length>20)return al("Kosa: Picha zimezidi 20. Umechagua "+$("pPhoto").files.length+"."+F+"chagua picha 1 hadi 20 pekee kwa kila bidhaa");
+if(!selPhotos.length)return al("Kosa: Picha ya bidhaa haijawekwa."+F+"bonyeza Picha za bidhaa, chagua picha 1 hadi 15 za bidhaa");
+if(selPhotos.length>15)return al("Kosa: Picha zimezidi 15. Umechagua "+selPhotos.length+".\nPicha zako zinaonekana chini, bonyeza Futa kwenye usizozitaka mpaka zibaki 15.");
 const bad=B(name+" "+desc);
 if(bad)return al("Bidhaa imekataliwa. Mfumo umekagua jina na maelezo na kubaini neno la bidhaa haramu: "+bad+"\nBidhaa za haramu haziruhusiwi CRMB.");
 if(sell<=buy)return al("Imekataliwa: bei ya kuuza inaleta hasara. Bei ya kuuza lazima iwe kubwa kuliko bei ya kununua.");
 if(sell>=buy*2)return al("Faida 50/50 hairuhusiwi");
 const dup=!$("editId").value?P.find(p=>normTxt(p.name)===normTxt(name)):null;
 if(dup){if(cf("Bidhaa hii tayari ipo kwenye stock: "+dup.name+" ("+(dup.stockId||"")+"), stock "+dup.qty+".\nHuwezi kuiweka tena kama bidhaa mpya.\n\nBonyeza OK ku-edit iliyopo, au Cancel kuacha."))editProduct(dup.id);return}
-const photos=[];for(const f of[...$("pPhoto").files].slice(0,20))photos.push(await PF(f,false,true));
-if(sum(photos,p=>p.length)>950000)return al("Kosa: Picha ni kubwa sana kuhifadhiwa zote."+F+"punguza idadi ya picha, kisha jaribu tena");
+const photos=selPhotos.slice();
+if(sum(photos,p=>p.length)>950000)return al("Kosa: Picha ni kubwa sana kuhifadhiwa zote."+F+"bonyeza Futa kupunguza picha, kisha jaribu tena");
 const data={name,description:desc,supplier:CAP($("pSupplier").value),
 supplierPhone:$("pSupplierPhone").value,needsRegistration:$("pReg").checked||/gari|pikipiki|bajaji/i.test(name),
-buyPrice:buy,sellPrice:sell,qty:+qty,initialQty:+qty,alertLevel:+alertLevel};
-if(photos.length){data.photos=photos;data.photo=photos[0]}
+buyPrice:buy,sellPrice:sell,qty:+qty,initialQty:+qty,alertLevel:+alertLevel,photos,photo:photos[0]};
 if($("editId").value){await UC("products").doc($("editId").value).update(data);al("Imebadilishwa")}
 else{const next=(profile.productCounter||0)+1;data.stockId=stockId(next);data.createdAt=Date.now();
 await UC("products").add(data);await DU(uid).update({productCounter:next});al("Imehifadhiwa "+data.stockId)}
-clear(["editId","pName","pDesc","pSupplier","pSupplierPhone","pBuy","pSell","pQty","pAlert"]);$("pPhoto").value="";$("pReg").checked=false}
+clear(["editId","pName","pDesc","pSupplier","pSupplierPhone","pBuy","pSell","pQty","pAlert"]);
+$("pPhoto").value="";$("pReg").checked=false;selPhotos=[];renderSelPhotos()}
 function editProduct(id){const p=P.find(x=>x.id===id);$("editId").value=id;$("pName").value=p.name;$("pDesc").value=p.description||"";
 $("pSupplier").value=p.supplier||"";$("pSupplierPhone").value=p.supplierPhone||"";$("pReg").checked=!!p.needsRegistration;
-$("pBuy").value=p.buyPrice;$("pSell").value=p.sellPrice;$("pQty").value=p.qty;$("pAlert").value=p.alertLevel;scrollTo(0,0)}
+$("pBuy").value=p.buyPrice;$("pSell").value=p.sellPrice;$("pQty").value=p.qty;$("pAlert").value=p.alertLevel;
+selPhotos=(p.photos&&p.photos.length?p.photos:(p.photo?[p.photo]:[])).slice();renderSelPhotos();scrollTo(0,0)}
 async function del(c,id){if(cf("Una uhakika?"))await UC(c).doc(id).delete()}
 function retInfo(){const p=P.find(x=>x.id===$("retProduct").value);if(!p)return;
 if($("retType").value==="outward"){$("retPerson").value=CAP(p.supplier);$("retPhone").value=p.supplierPhone||""}
