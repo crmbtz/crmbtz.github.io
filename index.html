@@ -541,6 +541,7 @@ if(!em)em=pr("Andika email ya mteja anayetumiwa risiti");
 if(!em)return;em=em.trim().toLowerCase();
 const er=eEmail(em);if(er)return al(er);
 location.href="mailto:"+encodeURIComponent(em)+"?subject="+encodeURIComponent("Risiti ya CRMB")+"&body="+encodeURIComponent(window._r)}
+function showReceiptById(id){const s=S.find(x=>x.id===id);if(s)showReceipt(s,profile)}
 const protectedSale=s=>s.debtSettledAt||s.debtForgivenAt||normTxt(s.productName)==="malipo ya deni";
 async function deleteSale(id){const s=S.find(x=>x.id===id);
 if(protectedSale(s))return al("Mauzo haya hayawezi kufutwa. Deni lake limelipwa au kusamehewa, ni kumbukumbu ya kudumu.");
@@ -711,7 +712,8 @@ for(const u of U){try{(await DU(u.id).collection("workers").get()).forEach(d=>{w
 try{(await DU(u.id).collection("customers").get()).forEach(d=>{const c=d.data();
 if(c.name&&c.phone&&c.email)AC.push({shopName:u.businessName,...c})})}catch(e){}}
 counts={w,c:AC.length};render()}
-function tab(n,b){if(n==="attendance")attFilter="all";TABS.forEach(t=>tog("tab-"+t[0],t[0]!==n));if(n==="attendance")render();
+function tab(n,b){if(n==="attendance")attFilter="all";if(n==="expenses")render();
+TABS.forEach(t=>tog("tab-"+t[0],t[0]!==n));if(n==="attendance")render();
 QA("nav button").forEach(x=>x.classList.remove("active"));
 (b||[...QA("nav button")][TABS.findIndex(t=>t[0]===n)]).classList.add("active")}
 function adminTab(n,b){ADMIN_TABS.forEach(t=>tog("admin-"+t[0],t[0]!==n));
@@ -1013,7 +1015,7 @@ $("dashStats").innerHTML=[["💰 Mauzo ya leo",M(sum(dayS,s=>s.total))],
 const low=P.filter(p=>p.qty<=p.alertLevel);
 $("smartStock").innerHTML=(low.length?"":`<p class=ok>✅ Inaendelea vizuri</p>`)+
 P.map(p=>`<div class=i><span>📦 ${X(p.name)}<br><span class=s>Imebaki ${p.qty} | Zilizouzwa ${sum(S.filter(s=>s.productId===p.id),s=>s.qty||1)}</span></span>${p.qty<=p.alertLevel?"<span class=warn>⚠️ Stock imepungua</span>":""}</div>`).join("");
-const saleHtml=(s,receipt)=>`<div class=i><span><b>${X(s.productName)}</b> x${s.qty||1}<br>${X(s.customer)} | ${M(s.total)} | Imelipwa ${M(s.paid==null?s.total:s.paid)}${s.total-(s.paid==null?s.total:s.paid)>0?" | <span class=warn>Deni "+M(s.total-s.paid)+"</span>":""}<br><span class=s>${dt(s.createdAt)}</span></span><span>${receipt?`<button class="b alt" onclick='showReceipt(${JSON.stringify(s).replace(/'/g,"&#39;")},profile)'>Risiti</button>${protectedSale(s)?` <span class=s>🔒 Haifutiki</span>`:` <button class="b danger" onclick="deleteSale('${s.id}')">Futa</button>`}`:""}</span></div>`;
+const saleHtml=(s,receipt)=>`<div class=i><span><b>${X(s.productName)}</b> x${s.qty||1}<br>${X(s.customer)} | ${M(s.total)} | Imelipwa ${M(s.paid==null?s.total:s.paid)}${s.total-(s.paid==null?s.total:s.paid)>0?" | <span class=warn>Deni "+M(s.total-s.paid)+"</span>":""}<br><span class=s>${dt(s.createdAt)}</span></span><span>${receipt?`<button class="b alt" onclick="showReceiptById('${s.id}')">Risiti</button>${protectedSale(s)?` <span class=s>🔒 Haifutiki</span>`:` <button class="b danger" onclick="deleteSale('${s.id}')">Futa</button>`}`:""}</span></div>`;
 $("recentSales").innerHTML=S.slice(0,5).map(s=>saleHtml(s,false)).join("")||"Hakuna mauzo";
 $("salesList").innerHTML=S.map(s=>saleHtml(s,true)).join("")||"Hakuna mauzo";
 const q=($("searchP").value||"").toLowerCase();
@@ -1116,6 +1118,7 @@ if(daysLeft<=5&&daysLeft>=0)n.push({id:"fee"+DS(paidUntil()),go:"payment",
 text:"Ada ya mfumo inakaribia kuisha, imebaki siku "+daysLeft});
 setNotifs(n);
 }
+expenseCatChange();
 applyTheme();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("firebase-messaging-sw.js").then(r=>swReg=r).catch(()=>{});
 </script></body></html>
