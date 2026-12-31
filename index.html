@@ -1127,13 +1127,28 @@ applyTheme();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("firebase-messaging-sw.js").then(r=>swReg=r).catch(()=>{});
 </script>
 <script>
-if (new URLSearchParams(location.search).has('shop')) {
+(function(){
+  const id = new URLSearchParams(location.search).get('shop');
+  if (!id) return;
   document.querySelector('link[rel="manifest"]')?.remove();
+  const key = 'savedShop_' + id;
+  const last = +localStorage.getItem(key) || 0;
+  if (Date.now() - last < 30*24*60*60*1000) return;
   const b = document.createElement('button');
   b.textContent = '📌 Hifadhi Duka';
   b.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:9999;background:#000;color:#fff;border:1px solid #333;padding:12px 16px;border-radius:999px;font-size:15px';
-  b.onclick = () => alert('Bonyeza ⋮ juu kulia, kisha chagua "Add to Home screen", halafu thibitisha.');
+  let step = 0;
+  b.onclick = () => {
+    if (step === 0) {
+      alert('Bonyeza ⋮ juu kulia, chagua "Add to Home screen", thibitisha. Ukimaliza rudi hapa ubonyeze "Nimeshahifadhi".');
+      b.textContent = '✓ Nimeshahifadhi';
+      step = 1;
+    } else {
+      localStorage.setItem(key, Date.now());
+      b.remove();
+    }
+  };
   document.body.appendChild(b);
-}
+})();
 </script>
 </body></html>
